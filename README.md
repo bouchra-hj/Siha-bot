@@ -57,6 +57,27 @@ git push -u space main
 
 > Le `Dockerfile` a la racine est deja pret pour HF Spaces (port 7860).
 
+## Mettre en ligne gratuitement SANS carte bancaire (PythonAnywhere)
+
+PythonAnywhere n'exige jamais de carte et l'app ne s'endort pas. Procédure :
+
+1. Créer un compte sur https://www.pythonanywhere.com (email suffit).
+2. Onglet **Consoles** → **Bash** → lancer :
+
+```bash
+git clone https://github.com/bouchra-hj/Siha-bot.git
+pip3.10 install --user -r ~/Siha-bot/requirements.txt
+```
+
+3. Onglet **Web** → **Add a new web app** → Manual configuration → **Python 3.10**.
+4. Dans cette page : Code → **WSGI configuration file** → remplacer tout son
+   contenu par le fichier `wsgi_pythonanywhere.py` du depot (apres avoir remplace
+   `VOTRE-USERNAME` par votre nom d'utilisateur PythonAnywhere).
+5. Bouton vert **Reload** → l'app est sur `https://VOTRE-USERNAME.pythonanywhere.com`.
+
+> Astuce demo : onglet Web → Static files → URL `/static/` → Directory
+> `/home/VOTRE-USERNAME/Siha-bot/static` (plus rapide sur la plan gratuite).
+
 ## Comptes de demonstration
 
 | Role    | Identifiant | Mot de passe | Remarques |
