@@ -1,0 +1,26 @@
+{
+  "country": "Maroc",
+  "numbers": [
+    {
+      "name_fr": "Protection civile / SAMU (ambulance)",
+      "number": "150"
+    },
+    {
+      "name_fr": "Police secours",
+      "number": "19"
+    },
+    {
+      "name_fr": "Gendarmerie royale",
+      "number": "177"
+    }
+  ],
+  "emergency_trigger_expressions": {
+    "darija": "هادي حالة مستعجلة. دغيا عيّط على المستعجلين مثلا افتخ客服 луч جمهور",
+    "fr": "Situation d'urgence : appelez immedialement"
+  },
+  "emergency_header": {
+    "darija": "هادي حالة مستعجلة. دغيا عيّط على المستعجلين",
+    "ar": "هذه حالة طارئة. اتصل فورا بالطوارئ",
+    "fr": "Situation d'urgence : appelez immedialement"
+  }
+}

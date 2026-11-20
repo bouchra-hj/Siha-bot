@@ -1,0 +1,1307 @@
+{
+  "_note": "Base de connaissances de demarrage. Remplaçable integralement par la base definitive (meme schema) via TABIB_DATA_DIR. Voir data/SCHEMA.md",
+  "version": "0.3.0",
+  "language_fallback": [
+    "darija",
+    "fr",
+    "ar"
+  ],
+  "triage_levels": [
+    "SELF_CARE",
+    "CONSULT",
+    "CONSULT_URGENT",
+    "EMERGENCY"
+  ],
+  "triage_combos": {
+    "chest_pain+dyspnoea": "EMERGENCY",
+    "chest_pain+dizziness": "EMERGENCY",
+    "sudden_weakness+cephalalgia": "EMERGENCY",
+    "loss_of_consciousness+cephalalgia": "EMERGENCY",
+    "dyspnoea+dizziness": "CONSULT_URGENT",
+    "cephalalgia+fever": "CONSULT_URGENT",
+    "vomiting+diarrhoea": "CONSULT"
+  },
+  "symptoms": {
+    "cephalalgia": {
+      "label": {
+        "fr": "Cephalalgie (maux de tete)",
+        "ar": "الصداع",
+        "darija": "وجع الراس"
+      },
+      "expressions": [
+        "راسي واجعني",
+        "الراس واجعني",
+        "راسي كيوجعني",
+        "راسي كيوجع",
+        "وجعني الراس",
+        "وجع الراس",
+        "كيوجعني الراسي",
+        "الصداع",
+        "صداع شديد",
+        "أعاني من صداع",
+        "رأسي يؤلمني",
+        "لدي صداع",
+        "wje3 f rassi",
+        "rassi kaywje3",
+        "rassi kayjouni",
+        "wje3 rassi",
+        "kantfacher rassi",
+        "rassi katcha3li",
+        "mal de tete",
+        "mal a la tete",
+        "cephalee",
+        "cephalgie",
+        "jai mal a la tete",
+        "douleur a la tete"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتحس بالدوخة؟",
+          "ar": "هل تشعر بالدوخة؟",
+          "fr": "Ressentez-vous des vertiges ?"
+        },
+        {
+          "darija": "واش كتاكّل مزيان ولا الشهي ناقص؟",
+          "ar": "هل تأكل جيدا أم أن شهيتك ناقصة؟",
+          "fr": "Mangez-vous normalement ou l'appetit a-t-il diminue ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "رتّاح فبلاصة هادية ومضلمة، وشرب الما بزاف",
+            "تقدر تأخذ باراسيتامول على حساب الفارماكين، بلا ما تزيد الدوز"
+          ],
+          "fr": [
+            "Repos dans un endroit calme et sombre, bien vous hydrater",
+            "Un antalgique simple type paracetamol selon la notice, sans depasser la dose"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أتاي ديال النعناع ولا اللويزة كيعاون على الراحة",
+            "ملعقة ديال العسل فالما الفاتر"
+          ],
+          "fr": [
+            "Tisane de menthe ou de verveine (louiza) pour vous calmer",
+            "Une cuillere de miel dans de l'eau tiede"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "neurologie"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "dizziness": {
+      "label": {
+        "fr": "Vertiges",
+        "ar": "الدوخة",
+        "darija": "الدوخة"
+      },
+      "expressions": [
+        "كانحس بالدوخة",
+        "كنحس بالدوخة",
+        "كنحس راسي كيدور",
+        "راسي كيدور",
+        "الدوخة",
+        "كنشوف الدنيا كتدور",
+        "أشعر بالدوار",
+        "أشعر بدوخة",
+        "دوار",
+        "كيدور معايا الراس",
+        "vertige",
+        "vertiges",
+        "la tete qui tourne",
+        "jai des vertiges",
+        "etourdissement",
+        "kanchouf kolchi kaydor",
+        "rassi kaydourili"
+      ],
+      "followups": [
+        {
+          "darija": "واش الدوخة كتجي ملي كتقف بسرعة ولا كتكون ديما؟",
+          "ar": "هل تأتي الدوخة عند الوقوف أم دائمة؟",
+          "fr": "Les vertiges surviennent-ils au lever ou en permanence ?"
+        },
+        {
+          "darija": "واش كتقدر تمشي عادي؟",
+          "ar": "هل تستطيع المشي بشكل عادي؟",
+          "fr": "Pouvez-vous marcher normalement ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "قعد ولا نزل مرتاح، وقف بلا ما تقف بسرعة، وشرب الما والسوائل",
+            "راقب الضغط إذا عندك التونسير"
+          ],
+          "fr": [
+            "Asseyez-vous ou allongez-vous, levez-vous lentement, buvez de l'eau",
+            "Surveillez votre tension si vous avez un tensiometre"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أتاي ديال الزنجبيل ولا القرفة خفيف",
+            "التمر ولا الحليب باش ترجع لك القوة"
+          ],
+          "fr": [
+            "Tisane de gingembre ou de cannelle",
+            "Dattes ou lait pour reprendre des forces"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "cardiologie",
+        "orl"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "nausea": {
+      "label": {
+        "fr": "Nausees",
+        "ar": "الغثيان",
+        "darija": "الغثيان"
+      },
+      "expressions": [
+        "بغيت نتوّج",
+        "كانحس بلي باغي نتوّج",
+        "الغثيان",
+        "غثيان",
+        "أشعر بغثيان",
+        "أريد أن أتقيأ",
+        "أشعر بالرغبة في التقيؤ",
+        "nausee",
+        "nausees",
+        "envie de vomir",
+        "jai la nausee",
+        "jai des nausees",
+        "bghit natwejj",
+        "kanhess bili bghit natwejj"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتتوّج بصح ولا غير كتحس بالغثيان؟",
+          "ar": "حدث تقيؤ فعلا أم غثيان فقط؟",
+          "fr": "Avez-vous vraiment vomis ou juste des nausees ?"
+        },
+        {
+          "darija": "واش كلتي شي حاجة مشبوهة؟",
+          "ar": "هل أكلت شيئا مشبوها؟",
+          "fr": "Avez-vous mange quelque chose de suspect ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "شرب السوائل على فترات صغار، وتجنب الأكل الدهني والقوي الرائحة",
+            "كل حوايج خفاف (كراسون، اريز، موز)"
+          ],
+          "fr": [
+            "Boissons par petites gorgees, evitez les aliments gras ou tres odorants",
+            "Mangez leger (riz, banane, biscottes)"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أطلس ديال الزنجبيل ولا النعناع كيهدن الغثيان",
+            "ليمون مع الما الفاتر"
+          ],
+          "fr": [
+            "Tisane de gingembre ou de menthe connue pour calmer les nausees",
+            "Citron dans de l'eau tiede"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "vomiting": {
+      "label": {
+        "fr": "Vomissements",
+        "ar": "القيء",
+        "darija": "التقيؤ"
+      },
+      "expressions": [
+        "كنتتوّج",
+        "توّجت",
+        "خرج ليا الما من فمي",
+        "القيء",
+        "أقيئت",
+        "أعاني من قيء",
+        "قيء",
+        "vomissement",
+        "vomissements",
+        "jai vomis",
+        "je vomis",
+        "kantwejj",
+        "twejjt"
+      ],
+      "followups": [
+        {
+          "darija": "شحال ديال المرات كتتوّج فهاد اليوم؟",
+          "ar": "كم مرة تقيأت اليوم؟",
+          "fr": "Combien de fois avez-vous vomis aujourd'hui ?"
+        },
+        {
+          "darija": "واش كاين الدم فاللي خارج؟",
+          "ar": "هل يوجد دم في القيء؟",
+          "fr": "Y a-t-il du sang dans ce que vous vomissez ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "شرب السوائل على شربات صغار (ما مع ملعقة سكر وشي ملح) باش ما تطيحش الماء من الجسم",
+            "رتّاح المعدة حتى تصفّا القيء"
+          ],
+          "fr": [
+            "Rehydratation par petites gorgees (eau + sucre + pincee de sel)",
+            "Laissez l'estomac au repos jusqu'a arret des vomissements"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "لبن خفيف ولا أطلس ديال النعناع بعد ما تهدن الحالة",
+            "الكمون مغلي مع الما"
+          ],
+          "fr": [
+            "Lben (lait fermente) leger une fois la phase aigue passee",
+            "Infusion de cumin"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "diarrhoea": {
+      "label": {
+        "fr": "Diarrhee",
+        "ar": "الإسهال",
+        "darija": "الإسهال"
+      },
+      "expressions": [
+        "إسهال",
+        "سحال",
+        "كنتخرج بحال الما",
+        "صحصحتي صغار",
+        "الإسهال",
+        "أعاني من إسهال",
+        "لدي إسهال",
+        "اسهال",
+        "تقاطيع",
+        "diarrhee",
+        "jai la diarrhee",
+        "selles liquides",
+        "sahal",
+        "s7al",
+        "kanchell"
+      ],
+      "followups": [
+        {
+          "darija": "شحال ديال المرات فالنهار؟",
+          "ar": "كم مرة في اليوم؟",
+          "fr": "Combien de fois par jour ?"
+        },
+        {
+          "darija": "واش كاين الدم ولا المخاط؟",
+          "ar": "هل يوجد دم أو مخاط؟",
+          "fr": "Y a-t-il du sang ou du mucus ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "شرب بزاف ديال السوائل (ما، شوربة ملّيحة، ريجيدرون) باش ما تجفش",
+            "تجنب الأكل الدهني، الحليب الطازج والقهوة"
+          ],
+          "fr": [
+            "Rehydratation importante (eau, bouillon sale, solutes), evitez gras, cafe et lait frais",
+            "Alimentation leger"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "الأرز المغلي والمووز كيحبسوا الإسهال",
+            "أطلس سادة بلا سكر ولا لويزة"
+          ],
+          "fr": [
+            "Riz bien cuit et banane qui constipent naturellement",
+            "Tisane de verveine ou the bien infuse sans sucre"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "constipation": {
+      "label": {
+        "fr": "Constipation",
+        "ar": "الإمساك",
+        "darija": "الإمساك"
+      },
+      "expressions": [
+        "ما نقدرش نخرج",
+        "الإمساك",
+        "إمساك",
+        "ما كنتخرجش",
+        "محتبس",
+        "حتيباس",
+        "أعاني من إمساك",
+        "لدي إمساك",
+        "constipation",
+        "je suis constipe",
+        "constipe",
+        "ma kantkhrajch",
+        "ihtibas"
+      ],
+      "followups": [
+        {
+          "darija": "شحال هادي ما خرجتيش عادي؟",
+          "ar": "منذ متى وأنت محتبس؟",
+          "fr": "Depuis combien de temps etes-vous constipe ?"
+        },
+        {
+          "darija": "واش عندك وجع فالكرش؟",
+          "ar": "هل هناك ألم في البطن؟",
+          "fr": "Avez-vous des douleurs abdominales ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "كل الخضرا والفواكه، شرب الما بزاف، وحرّك راسك شوية (مشي 20 دقيقة)",
+            "التين والبرقوق مسهلات طبيعية"
+          ],
+          "fr": [
+            "Legumes et fruits, eau abondante, marche quotidienne",
+            "Prunes et figues sont des laxatifs naturels"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "التين مغلي ولا مربى التين",
+            "كاس ديال الما دافي صباحا مع لوز مطحون"
+          ],
+          "fr": [
+            "Figues cuites ou confiture de figues",
+            "Verre d'eau tiede le matin avec des amandes"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "fever": {
+      "label": {
+        "fr": "Fievre",
+        "ar": "الحمى",
+        "darija": "الحمى"
+      },
+      "expressions": [
+        "عندي سخانة",
+        "كانحس براسي سخون",
+        "الحمى",
+        "عندي حمى",
+        "راسي سخون",
+        "سخون",
+        "أعاني من حمى",
+        "لدي حمى",
+        "حرارة",
+        "fievre",
+        "jai de la fievre",
+        "je suis fievreux",
+        "temperature elevee",
+        "skhana",
+        "sghana"
+      ],
+      "followups": [
+        {
+          "darija": "شحال فالثرمومتر؟",
+          "ar": "كم هي درجة الحرارة؟",
+          "fr": "Quelle est votre temperature ?"
+        },
+        {
+          "darija": "واش عندك كحة ولا وجع فالجسم؟",
+          "ar": "هل يوجد كحة أو ألم في الجسم؟",
+          "fr": "Avez-vous de la toux ou des courbatures ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "فوق 38.5: الباراسيتامول على حساب الفارماكين، ودوشات بالما الفاتر",
+            "شرب الما بزاف ورتّاح"
+          ],
+          "fr": [
+            "Au-dela de 38.5C: paracetamol selon notice, douches tiedes",
+            "Buvez beaucoup et reposez-vous"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أطلس ديال الزعتر ولا البابونج",
+            "شربة الدجاج كتعاون على تقوية الجسم"
+          ],
+          "fr": [
+            "Tisane de thym ou de camomille",
+            "Bouillon traditionnel du type harira pour reprendre des forces"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "cough": {
+      "label": {
+        "fr": "Toux",
+        "ar": "الكحة",
+        "darija": "الكحة"
+      },
+      "expressions": [
+        "كحة",
+        "عندي كحة",
+        "كانكوح",
+        "الكوف",
+        "كحة جافة",
+        "كحة مع البلغم",
+        "كحان",
+        "أعاني من كحة",
+        "لدي كحة",
+        "toux",
+        "jai la toux",
+        "toux seche",
+        "toux grasse",
+        "toux persistante",
+        "kaha",
+        "sghraba"
+      ],
+      "followups": [
+        {
+          "darija": "كحة ناشفة ولا معاها بلغم؟",
+          "ar": "هل هي كحة جافة أم مع بلغم؟",
+          "fr": "La toux est-elle seche ou grasse ?"
+        },
+        {
+          "darija": "شحال هادي كتبدا ليك؟",
+          "ar": "منذ متى تستمر الكحة؟",
+          "fr": "Depuis combien de temps dure la toux ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "شرب السوائل الدافية، وتنوّد فيها بخار الما السخون",
+            "تجنب البرد، الدخان والغبرة"
+          ],
+          "fr": [
+            "Boissons chaudes, inhalations de vapeur, protegez-vous du froid",
+            "Evitez tabac et poussieres"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "العسل مع ليمون فالما السخون",
+            "أطلس ديال الزعتر مع العسل"
+          ],
+          "fr": [
+            "Miel et citron dans de l'eau chaude",
+            "Tisane de thym au miel"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "pneumologie"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "sore_throat": {
+      "label": {
+        "fr": "Mal de gorge",
+        "ar": "التهاب الحلق",
+        "darija": "وجع القرجو"
+      },
+      "expressions": [
+        "وجع القرجو",
+        "القرجو كيوجعني",
+        "عندي وجع فاللوزتين",
+        "اللوزتين مكوسحين",
+        "ألم في الحلق",
+        "عندي التهاب في الحلق",
+        "التهاب الحلق",
+        "أعاني من ألم في الحلق",
+        "لدي التهاب في الحلق",
+        "mal de gorge",
+        "jai mal a la gorge",
+        "angine",
+        "gorge irritee",
+        "gorj kaywje3ni",
+        "9essba kaywje3ni"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتصعّب عليك البلع؟",
+          "ar": "هل يصعب عليك البلع؟",
+          "fr": "Avez-vous du mal a avaler ?"
+        },
+        {
+          "darija": "واش اللوزتين فيهم يضّ (نقط بيضا)؟",
+          "ar": "هل توجد نقاط بيضاء في الحلق؟",
+          "fr": "Avez-vous des points blancs dans la gorge ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "غرغرة بالملح فالما السخون، 3 مرات فالنهار",
+            "شرب المشروبات الدافية وتجنب البرد"
+          ],
+          "fr": [
+            "Gargarismes a l'eau salee tiede 3 fois par jour",
+            "Boissons chaudes, evitez le froid"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أطلس ديال الليمون والعسل",
+            "أطلس ديال البابونج مع العسل"
+          ],
+          "fr": [
+            "Citron et miel dans une tisane",
+            "Tisane de camomille au miel"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "orl"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "abdominal_pain": {
+      "label": {
+        "fr": "Douleur abdominale",
+        "ar": "ألم في البطن",
+        "darija": "وجع الكرش"
+      },
+      "expressions": [
+        "وجع الكرش",
+        "الكرش كتوجعني",
+        "وجعني الكرش",
+        "وجع البون",
+        "الكرش كوجعني",
+        "ألم في البطن",
+        "وجع في البطن",
+        "بطني توجعني",
+        "معدتي تؤلمني",
+        "douleur au ventre",
+        "mal au ventre",
+        "douleur abdominale",
+        "mal a l'estomac",
+        "jai mal au ventre",
+        "krch katwje3ni",
+        "wje3 f lkerch"
+      ],
+      "followups": [
+        {
+          "darija": "فين بالضبط كتجي الوجعة؟ فوق ولا تحت ولا فالجهة؟",
+          "ar": "أين يقع الألم بالضبط؟",
+          "fr": "Ou se situe exactement la douleur ?"
+        },
+        {
+          "darija": "واش كتزيد مع الماكلة؟",
+          "ar": "هل يزيد بعد الأكل؟",
+          "fr": "La douleur augmente-t-elle apres les repas ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "كل حوايج خفاف، وتجنب اللي كيقلب الكرش (حار، دهني، قهوة)",
+            "كيس ديال الما الدافي على الكرش"
+          ],
+          "fr": [
+            "Alimentation legere, evitez epices, gras et cafe",
+            "Bouillotte sur le ventre pour soulager"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أطلس ديال الكمون ولا الكراوية",
+            "الزعتر مغلي"
+          ],
+          "fr": [
+            "Infusion de cumin ou de carvi (karwiya)",
+            "Tisane de thym"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "gastro-enterologie"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "chest_pain": {
+      "label": {
+        "fr": "Douleur thoracique",
+        "ar": "ألم في الصدر",
+        "darija": "وجع الصدر"
+      },
+      "expressions": [
+        "وجع الصدر",
+        "الصدر كيوجعني",
+        "عندي وجع فالصدر",
+        "الصدر توجعني",
+        "شد قوي في الصدر",
+        "عندي شد في الصدر",
+        "ألم في الصدر",
+        "الصدر كيعصرني",
+        "douleur thoracique",
+        "douleur a la poitrine",
+        "mal a la poitrine",
+        "serrement a la poitrine",
+        "sder kaywje3ni",
+        "wje3 f sder"
+      ],
+      "followups": [
+        {
+          "darija": "كيفاش كتوصف هاد الوجع؟ بحال ضغط ولا بحال طعنة؟",
+          "ar": "كيف تصف الألم: ضغط أم طعنة؟",
+          "fr": "Decrivez la douleur : serrement, brulure ou piqure ?"
+        },
+        {
+          "darija": "واش كتزيد ملي كتمشي ولا كتتعب؟",
+          "ar": "هل يزيد مع الجهد؟",
+          "fr": "La douleur augmente-t-elle a l'effort ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "رتّاح قاعد، ولا تبرّد وشرب الما على مهلك",
+            "ماتسوقش وماتمشيش بوحدك حتى تشوف الطبيب"
+          ],
+          "fr": [
+            "Asseyez-vous, reposez-vous, ne conduisez pas",
+            "Ne restez pas seul, faites-vous accompagner"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            ""
+          ],
+          "fr": [
+            ""
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "cardiologie",
+        "urgences"
+      ],
+      "base_urgency": "CONSULT_URGENT"
+    },
+    "dyspnoea": {
+      "label": {
+        "fr": "Difficulte respiratoire",
+        "ar": "ضيق التنفس",
+        "darija": "ضيق التنفس"
+      },
+      "expressions": [
+        "ما كنتنفسش مزيان",
+        "تنفسي صعيب",
+        "عندي ضيق فالتنفس",
+        "التنفس صعيب عليا",
+        "ضيق التنفس",
+        "أشعر بضيق في التنفس",
+        "صعوبة في التنفس",
+        "عندي ضيق النفس",
+        "difficulte a respirer",
+        "essoufflement",
+        "jai du mal a respirer",
+        "dyspnee",
+        "respiration difficile",
+        "tnfes s3ib",
+        "ma kan9derch ntnfes mezyan"
+      ],
+      "followups": [
+        {
+          "darija": "واش هادشي كيوقع ملي كترتاح ولا ملي كتحرك؟",
+          "ar": "هل يحدث في الراحة أم مع الجهد؟",
+          "fr": "Au repos ou a l'effort ?"
+        },
+        {
+          "darija": "واش عندك الأزمة (الربو) ولا الحساسية؟",
+          "ar": "هل لديك ربو أو حساسية؟",
+          "fr": "Avez-vous de l'asthme ou des allergies ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "قعد منتصب باش يسهل التنفس، وفتح الشباك باش يدخل الهواء",
+            "إذا تزادت الحالة بسرعة، اتصل بالطوارئ 150 دغيا"
+          ],
+          "fr": [
+            "Asseyez-vous demi-assise fenetres ouvertes",
+            "Si cela s'aggrave rapidement, appelez les urgences 150"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            ""
+          ],
+          "fr": [
+            ""
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "pneumologie",
+        "urgences"
+      ],
+      "base_urgency": "CONSULT_URGENT"
+    },
+    "dysuria": {
+      "label": {
+        "fr": "Brulures urinaires",
+        "ar": "حرقة البول",
+        "darija": "حرقان فالتبولة"
+      },
+      "expressions": [
+        "حرقان فالتبولة",
+        "كانحس بحرقان ملي كنتبوّل",
+        "حرقة في التبول",
+        "أشعر بحرقة عند التبول",
+        "البول يوجعني",
+        "حرقة البول",
+        "brulures urinaires",
+        "jai mal quand je fais pipi",
+        "brulure en urinant",
+        "infection urinaire",
+        "7re9a knbol"
+      ],
+      "followups": [
+        {
+          "darija": "واش البولة كتار ولا فيه الدم؟",
+          "ar": "هل البول عكر أو فيه دم؟",
+          "fr": "Les urines sont-elles troubles ou sanglantes ?"
+        },
+        {
+          "darija": "واش كتتبوّل مرات أكثر من العادة؟",
+          "ar": "هل تتبول أكثر من العادة؟",
+          "fr": "Urinez-vous plus souvent que d'habitude ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "شرب بزاف ديال الما (1.5 إلى 2 لتر فالنهار)",
+            "شتاح حتى تشوف الطبيب"
+          ],
+          "fr": [
+            "Buvez 1.5 a 2 litres d'eau par jour",
+            "Consultez un medecin rapidement"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "شرب ديال الشعير مع الما بزاف",
+            "عصير الليمون بدون سكر"
+          ],
+          "fr": [
+            "Eau de tisane connue en phytotherapie pour les voies urinaires",
+            "Jus de citron non sucre et eau abondante"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "urologie"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "fatigue": {
+      "label": {
+        "fr": "Fatigue / asthenie",
+        "ar": "التعب",
+        "darija": "التعب"
+      },
+      "expressions": [
+        "عندي تعب كبير",
+        "كانحس براسي مجهد",
+        "ما عنديش القوة",
+        "التعب",
+        "مجهد",
+        "تعبان",
+        "أشعر بالتعب",
+        "أشعر بالإرهاق",
+        "لا أستطيع الحركة",
+        "fatigue",
+        "fatigue intense",
+        "je suis fatigue",
+        "asthenie",
+        "epuise",
+        "3yani",
+        "ma 3endich l9ouwa",
+        "t3ban"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتنعس مزيان فالليل؟",
+          "ar": "هل تنام جيدا؟",
+          "fr": "Dormez-vous bien ?"
+        },
+        {
+          "darija": "واش كتاكل مزيان؟",
+          "ar": "هل تأكل جيدا؟",
+          "fr": "Avez-vous un appetit normal ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "رتّاح، ونظّم النوم (7-8 سوايع)، وكل مزيان وتوازن",
+            "نشاط بدني خفيف كل نهار"
+          ],
+          "fr": [
+            "Nuit de 7 a 8 heures, repas equilibres",
+            "Activite physique moderee quotidienne"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "دبش ديال الحلبة ولا اللوز والعسل",
+            "أتاي النعناع لتنشيط"
+          ],
+          "fr": [
+            "Infusion de helba (fenugrec) connue pour redonner des forces",
+            "Miel et dattes traditionnellement"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "appetite_loss": {
+      "label": {
+        "fr": "Perte d'appetit",
+        "ar": "فقدان الشهية",
+        "darija": "الشهي ناقص"
+      },
+      "expressions": [
+        "الشهي ناقص",
+        "ما عنديش الشهي",
+        "ما كنتقدرش ناكل",
+        "ما كنتاكلش",
+        "فقدان الشهية",
+        "أشعر بفقدان الشهية",
+        "شهيتي ناقصة",
+        "ما تاكل شيئا",
+        "appetit perdu",
+        "perte d'appetit",
+        "jai plus faim",
+        "je nai plus dappetit"
+      ],
+      "followups": [
+        {
+          "darija": "واش نقص ليك الوزن؟",
+          "ar": "هل نقص وزنك؟",
+          "fr": "Avez-vous perdu du poids ?"
+        },
+        {
+          "darija": "واش عندك وجع فالكرش ولا غثيان؟",
+          "ar": "هل يوجد ألم أو غثيان؟",
+          "fr": "Avez-vous des douleurs ou des nausees ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "كل كلي صغير شوية بشوية، عدة مرات فالنهار",
+            "شرب السوائل المغذية (شربة، عصير طبيعي)"
+          ],
+          "fr": [
+            "Faites de petits repas frequents et legers",
+            "Boissons nutritives (soupes, jus de fruits)"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أملو (لوز، زيت أركان، عسل) كيعطي طاقة",
+            "شربة الحمص ولا العصيدة"
+          ],
+          "fr": [
+            "Amlou (amandes, huile d'argan, miel) tres energetique",
+            "Soupe de pois chiches traditionnelle"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "insomnia": {
+      "label": {
+        "fr": "Insomnie",
+        "ar": "الأرق",
+        "darija": "الأرق"
+      },
+      "expressions": [
+        "ما كتقدرش تنعس",
+        "عندي أرق",
+        "الأرق",
+        "سهرت الليلة",
+        "ما كنتنعسش",
+        "أشعر بالأرق",
+        "لا أنام جيدا",
+        "النوم مفقود عليا",
+        "insomnie",
+        "jarrive pas a dormir",
+        "je ne dors pas bien",
+        "difficulte a dormir",
+        "arq",
+        "ma n3essch"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتفكر بزاف ملي كتسلي؟",
+          "ar": "هل تفكر كثيرا وقت النوم؟",
+          "fr": "Pensez-vous beaucoup quand vous vous couchez ?"
+        },
+        {
+          "darija": "واش كتشرب القهوة ولا الشاي فالليل؟",
+          "ar": "هل تشرب القهوة أو الشاي مساء؟",
+          "fr": "Buvez-vous cafe ou the le soir ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "تفادي الشاشة ساعة قبل النوم، والقهوة من بعد العصر",
+            "النعاس فوقت محدد ونفس الوقت كل ليلة"
+          ],
+          "fr": [
+            "Pas d'ecran 1h avant le coucher, evitez cafeine apres 16h",
+            "Heure de coucher reguliere"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أطلس ديال اللويزة ولا البابونج قبل النوم",
+            "(Db) عطر الورد ولا الليمون فالغرفة"
+          ],
+          "fr": [
+            "Tisane de verveine ou camomille au coucher",
+            "Fleur d'oranger sur l'oreiller"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste"
+      ],
+      "base_urgency": "SELF_CARE"
+    },
+    "anxiety": {
+      "label": {
+        "fr": "Anxiete",
+        "ar": "القلق",
+        "darija": "القلق"
+      },
+      "expressions": [
+        "عندي قلق",
+        "كانحس براسي مشدود",
+        "الخوف بزاف",
+        "القلق",
+        "قلقي كبير",
+        "أشعر بالقلق والخوف",
+        "مخي كيدور",
+        "أنا قلقان",
+        "anxiete",
+        "je suis anxieux",
+        "angoisse",
+        "stress",
+        "je suis stresse",
+        "9le9",
+        "khawf kbir"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتجيك فترات قلق مع خفقان القلب (القلب كيدور)؟",
+          "ar": "هل تحدث نوبات مع خفقان القلب؟",
+          "fr": "Avez-vous des crises avec palpitations ?"
+        },
+        {
+          "darija": "واش كاين شي حاجة مقلقة هاد الفترة (الخدمة، الدراسة، العائلة)؟",
+          "ar": "هل هناك سبب ضاغط هذه الفترة؟",
+          "fr": "Ya-t-il un contexte pesant en ce moment ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "تنفّس بعمق (شهيق 4 ثواني، حبس 4، زفير 6) دقايق 5",
+            "قلل القهوة والتلفزة، وما تسرحو فالليل"
+          ],
+          "fr": [
+            "Respirations profondes (inspire 4s, bloque 4s, expire 6s) plusieurs fois par jour",
+            "Reduisez cafeine et ecrans le soir"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "أطلس ديال البابونج ولا اللافندر",
+            "الزعتر والعسل (مهدئ طبيعي)"
+          ],
+          "fr": [
+            "Tisane de camomille ou de lavande",
+            "Thym et miel, melisse traditionnelle"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "psychiatrie"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "allergy": {
+      "label": {
+        "fr": "Allergie",
+        "ar": "الحساسية",
+        "darija": "الحساسية"
+      },
+      "expressions": [
+        "عندي حساسية",
+        "الحساسية",
+        "كانحس حساسية",
+        "بقع حمراء فالجسم",
+        "أعاني من حساسية",
+        "لدي حساسية",
+        "أصداع جلدي",
+        "حبوب حمرا فالجلد",
+        "allergie",
+        "jai une allergie",
+        "urticaire",
+        "boutons rouges",
+        "7assasiya"
+      ],
+      "followups": [
+        {
+          "darija": "واش عندك احمرار لا تورم (نفخة)؟",
+          "ar": "هل لديك احمرار أو تورم؟",
+          "fr": "Avez-vous une rougeur ou un gonflement ?"
+        },
+        {
+          "darija": "واش هاد الحساسية سبق ليك حدثت بيك من قبل؟",
+          "ar": "هل سبق أن حدثت لك؟",
+          "fr": "Est-ce deja arrive avant ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "بعد من المادة المشكوك فيها، واغسل المكان بالما البارد",
+            "إذا كانت حساسية قوية (تورم الوجه، صعوبة التنفس) → طوارئ 150"
+          ],
+          "fr": [
+            "Retirez la substance suspectee, rincez a l'eau fraiche",
+            "Gonflement du visage ou respiration difficile = urgences 150"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "ماء الورد (زهر الليمون) على الاحمرار — مهدّئ معروف",
+            "ألوفيرا على الحكة"
+          ],
+          "fr": [
+            "Eau de fleur d'oranger sur les rougeurs (effet apaisant)",
+            "Aloe vera sur les demangeaisons"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "dermatologie"
+      ],
+      "base_urgency": "CONSULT"
+    },
+    "sudden_weakness": {
+      "label": {
+        "fr": "Faiblesse soudaine d'un cote",
+        "ar": "ضعف مفاجئ",
+        "darija": "ضعف مفاجئ"
+      },
+      "expressions": [
+        "عندي ضعف فجوي فجهة من الجسم",
+        "اللجا ولا اليد مشلولين فجأة",
+        "وجهي نزل على جهة",
+        "كلامي خرج وما كنفهمش",
+        "ضعف مفاجئ في جانب الجسم",
+        "فقدت القدرة على الحركة فجأة",
+        "paralysie faciale",
+        "faiblesse soudaine",
+        "jarrive plus a bouger un bras",
+        "avc",
+        "paralysie",
+        "wji f jih"
+      ],
+      "followups": [],
+      "advice": {
+        "modern": {
+          "darija": [
+            "هادي علامة خطر: دغيا الاتصال بالحماية المدنية 150 — كل دقيقة مهمة",
+            "ما تاكلش وما شربش حتى يوصل الإسعاف"
+          ],
+          "fr": [
+            "Signe d'alerte (AVC possible) : appelez immediatement le 150 — chaque minute compte",
+            "Ne pas manger ni boire en attendant les secours"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            ""
+          ],
+          "fr": [
+            ""
+          ]
+        }
+      },
+      "specialties": [
+        "urgences",
+        "neurologie"
+      ],
+      "base_urgency": "EMERGENCY"
+    },
+    "loss_of_consciousness": {
+      "label": {
+        "fr": "Perte de connaissance",
+        "ar": "فقدان الوعي",
+        "darija": "فقدان الوعي"
+      },
+      "expressions": [
+        "طاح عليه الوعي",
+        "فقد الوعي",
+        "طاح على الأرض ونعس",
+        "غشي عليه",
+        "فقدت الوعي",
+        "سقوط مع فقدان للوعي",
+        "غشي عليا",
+        "perte de connaissance",
+        "evanouissement",
+        "je suis evanoui",
+        "malaise avec perte de connaissance",
+        "gshi 3lia"
+      ],
+      "followups": [],
+      "advice": {
+        "modern": {
+          "darija": [
+            "حالة مستعجلة: اتصل بالحماية المدنية 150 دغيا",
+            "الوضع الجانبي الأمان (PLS) حتى يوصل الإسعاف"
+          ],
+          "fr": [
+            "Urgence vitale : appelez le 150 immediatement",
+            "Position laterale de securite en attendant les secours"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            ""
+          ],
+          "fr": [
+            ""
+          ]
+        }
+      },
+      "specialties": [
+        "urgences",
+        "cardiologie"
+      ],
+      "base_urgency": "EMERGENCY"
+    },
+    "joint_pain": {
+      "label": {
+        "fr": "Douleurs articulaires",
+        "ar": "ألم في المفاصل",
+        "darija": "وجع المفاصل"
+      },
+      "expressions": [
+        "وجع المفاصل",
+        "المفاصل كيوجعوني",
+        "الركبة توجعني",
+        "وجع الظهر",
+        "عندي روماتيزم",
+        "ألم في المفاصل",
+        "وجع في المفاصل",
+        "وجعي فالظهر",
+        "douleurs articulaires",
+        "mal au dos",
+        "mal a la nuque",
+        "arthrose",
+        "rhumatismes",
+        "wje3 f lmifasil",
+        "douleur articulations"
+      ],
+      "followups": [
+        {
+          "darija": "واش كتزيد مع الحركة ولا مع الراحة؟",
+          "ar": "هل يزيد مع الحركة أم الراحة؟",
+          "fr": "Au repos ou au mouvement ?"
+        },
+        {
+          "darija": "واش كاين تشعّ (تورم) ولا احمرار؟",
+          "ar": "هل يوجد تورم أو احمرار؟",
+          "fr": "Y a-t-il rougeur ou gonflement ?"
+        }
+      ],
+      "advice": {
+        "modern": {
+          "darija": [
+            "رتّاح المكان اللي كيوجع، وضع مسند (bandage) إذا ضروري",
+            "حركة معتدلة ديما مفيدة"
+          ],
+          "fr": [
+            "Repos de la zone douloureuse, bandeage si besoin",
+            "Mouvement doux regulier recommande"
+          ]
+        },
+        "traditional": {
+          "darija": [
+            "الزيت ديال حبة البركة (سانوج) تدليك بالخف",
+            "الكمادات ديال الزعتر"
+          ],
+          "fr": [
+            "Huile de nigelle (habba sawda) en massage doux",
+            "Huile d'argan sur la zone"
+          ]
+        }
+      },
+      "specialties": [
+        "generaliste",
+        "rhumatologie"
+      ],
+      "base_urgency": "CONSULT"
+    }
+  }
+}
