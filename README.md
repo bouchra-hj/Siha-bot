@@ -57,6 +57,17 @@ git push -u space main
 
 > Le `Dockerfile` a la racine est deja pret pour HF Spaces (port 7860).
 
+## Mettre en ligne en 3 clics SANS carte bancaire (Railway)
+
+Railway se connecte avec le compte GitHub (pas de carte) :
+
+1. https://railway.app → **Login with GitHub** → autoriser.
+2. **New Project** → **Deploy from GitHub repo** → choisir `Siha-bot`.
+3. Railway lit `railway.json` tout seul (build + demarrage gunicorn) → **Deploy**.
+4. Onglet Settings → Networking → **Generate Domain** → URL publique `https://....up.railway.app`.
+
+> `railway.json` a la racine configure automatiquement build et start.
+
 ## Mettre en ligne gratuitement SANS carte bancaire (PythonAnywhere)
 
 PythonAnywhere n'exige jamais de carte et l'app ne s'endort pas. Procédure :
