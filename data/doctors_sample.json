@@ -1,0 +1,13 @@
+{
+  "_note": "Annuaire d'exemple. Remplacer par la vraie base des medecins (meme schema). Peut aussi etre une liste de fichiers doctors_*.json dans le dossier data.",
+  "doctors": [
+    {"id": "D001", "full_name": "Dr. Amine El Ouazzani", "specialty": "generaliste", "city": "Casablanca", "address": "12, Bd Zerktouni", "phone": "+212500000001"},
+    {"id": "D002", "full_name": "Dr. Salma Bennani", "specialty": "cardiologie", "city": "Casablanca", "address": "Anfa Place, Bd de la Corniche", "phone": "+212500000002"},
+    {"id": "D003", "full_name": "Dr. Youssef Alami", "specialty": "gastro-enterologie", "city": "Rabat", "address": "Agdal, Av. de France", "phone": "+212500000003"},
+    {"id": "D004", "full_name": "Dr. Khadija Tazi", "specialty": "neurologie", "city": "Rabat", "address": "Hay Riad", "phone": "+212500000004"},
+    {"id": "D005", "full_name": "Dr. Omar Chraibi", "specialty": "pneumologie", "city": "Marrakech", "address": "Guéliz, Av. Mohammed V", "phone": "+212500000005"},
+    {"id": "D006", "full_name": "Dr. Fatima Zahra Idrissi", "specialty": "generaliste", "city": "Fès", "address": "Nouvelle Ville", "phone": "+212500000006"},
+    {"id": "D007", "full_name": "Dr. Mehdi Berrada", "specialty": "rhumatologie", "city": "Casablanca", "address": "Maârif", "phone": "+212500000007"},
+    {"id": "D008", "full_name": "Dr. Leila Sefrioui", "specialty": "dermatologie", "city": "Marrakech", "address": "Hivernage", "phone": "+212500000008"}
+  ]
+}

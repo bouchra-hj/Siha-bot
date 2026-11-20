@@ -1,0 +1,50 @@
+# Tabib AI — la partie de l'Intelligence Artificielle
+
+Noyau medico-intelligent pour l'application : il analyse les messages en **darija, arabe et francais**, il detecte les symptomes, il mene le dialogue medical (texte, messages vocaux, appel vocal via le client), il declenche l'urgence avec les numeros Maroc, il propose les medecins par ville/specialite, et il genere un **rapport medical** avec numero de dossier destine au medecin (generaliste ou specialiste).
+
+## Ce que fait cette partie
+
+- **Analyse NLU** : normalisation (bel eksa : hamza, tachkeel, arabizi "wje3 7amsha", accents francais), detection de la langue, detection des symptomes (match d'expressions + negation + intensite + duree).
+- **Agent de dialogue** : Greeting -> questions de suivi -> triage -> rapport ; comme l'exemple : "راسي كيوجعني" -> "واش كتحس بالدوخة؟" -> "واش كتاكّل مزيان ولا الشهي ناقص؟".
+- **Triage** : 4 niveaux — SELF_CARE / CONSULT / CONSULT_URGENT / EMERGENCY, avec combinaisons dangereuses (ex. وجع الصدر + ضيق التنفس).
+- **Urgences Maroc** : 150 (Protection civile / SAMU), 19 (Police secours), 177 (Gendarmerie royale).
+- **Rapport / dossier** : `DOS-YYYYMMDD-XXXXXX` contenant anamnese, symptomes, intensite, duree, urgence, conseils modernes + medecine traditionnelle marocaine, orientation (generaliste ou specialiste).
+- **Annuaire medecins** : recherche par ville + specialite (remplacer `doctors_sample.json` par la vraie base).
+
+## API
+
+| Method | Route | Description |
+|---|---|---|
+| POST | `/sessions` | ouvrir un dossier patient : `{name, city, age, sex, mode: text\|audio_messages\|call}` |
+| POST | `/nlu/analyze` | analyser un texte sans dialogue |
+| POST | `/sessions/{sid}/turn` | envoyer un message du patient → reponse de l'agent |
+| GET  | `/sessions/{sid}/report` | rapport medical (JSON + markdown) |
+| GET  | `/doctors?city=&specialty=` | annuaire des medecins |
+| POST | `/knowledge/reload` | recharger la base de donnees sans redemarrer |
+| GET  | `/health` | etat du moteur |
+
+**Mode vocal / appel** : cette API reste texte-entrant / texte-sortant et sert les trois modes de l'interface (3 choix : appelle/reponses vocales, messages audio, ecriture) : l'application cliente branche ASR (reconnaissance vocale) avant et TTS (synthese vocale) sur le champ `speak` de chaque reponse. Le mode est enregistre dans la session via `mode`.
+
+## Lancement
+
+```bash
+pip install -r requirements.txt
+python run.py            # API sur http://127.0.0.1:8000 (docs interactifs: /docs)
+```
+
+Tests :
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+## Brancher votre base de donnees + le manuel
+
+1. Placez vos fichiers dans le dossier `data` (ou via la variable d'environnement `TABIB_DATA_DIR`).
+2. Remplacez `symptoms_trilingual.json` suivi le meme schema (voir `data/SCHEMA.md`), et `doctors_*.json` par l'annuaire inscrit. J'ai le manuel, on l'integre comme conseil/explications supplementaires dans `advice` du meme format.
+3. `POST /knowledge/reload` — le moteur recharge tout sans redemarrer.
+
+## Login / Auth
+
+La **securite d'authentification** (login des utilisateurs) est cote application (frontend), pas dans ce moteur ; le moteur definit seulement le nom du patient et le numero de dossier dans son rapport.
