@@ -19,7 +19,8 @@ Noyau medico-intelligent pour l'application : il analyse les messages en **darij
 | POST | `/nlu/analyze` | analyser un texte sans dialogue |
 | POST | `/sessions/{sid}/turn` | envoyer un message du patient → reponse de l'agent |
 | GET  | `/sessions/{sid}/report` | rapport medical (JSON + markdown) |
-| GET  | `/doctors?city=&specialty=` | annuaire des medecins |
+| POST | `/mental/analyze` | ecranage sante mentale seul : crise + troubles (selection DSM-5) + orientation |
+| GET  | `/doctors?city=&specialty=` | annuaire des medecins (specialties `psychiatre` / `psychologue` incluses) |
 | POST | `/knowledge/reload` | recharger la base de donnees sans redemarrer |
 | GET  | `/health` | etat du moteur |
 
@@ -44,6 +45,15 @@ pytest
 1. Placez vos fichiers dans le dossier `data` (ou via la variable d'environnement `TABIB_DATA_DIR`).
 2. Remplacez `symptoms_trilingual.json` suivi le meme schema (voir `data/SCHEMA.md`), et `doctors_*.json` par l'annuaire inscrit. J'ai le manuel, on l'integre comme conseil/explications supplementaires dans `advice` du meme format.
 3. `POST /knowledge/reload` — le moteur recharge tout sans redemarrer.
+
+## Sante mentale (DSM-5)
+
+Qui a pour mission de lever la barriere psychiatrique (les gens craignent d'etre etiquetes « fous ») : le moteur ecrane les messages en darija / arabe / francais-Y (arabizi), detecte 11 familles de troubles (depression, anxiete, panique, phobie sociale, TOC, TSPT, insomnie, bipolarite, psychose, TCA, addictions — codes DSM-5 Fxx), pose des questions de suivi uniquement aux drapeaux positifs, **sans jamais poser un diagnostic**.
+
+- **Crise suicidaire / auto-agressive** detectee en priorite sur toutes les autres regles : reponse immediate avec les numeros d'urgence.
+- **Message anti-stigmatisation systematique** : « l'ordre psychiatrique n'est pas un etat de folie... ».
+- **Orientation** : `psychiatre` ou `psychologue` selon le trouble, avec le numero de dossier du patient.
+- Les expertises proviennent uniquement de courtes reformulations redigees a partir de la reference deux fois (`data/manuals/DSM-5_FR_2015.pdf`, stockee localement) : aucun texte de l'ouvrage n'est reproduit dans le code.
 
 ## Login / Auth
 

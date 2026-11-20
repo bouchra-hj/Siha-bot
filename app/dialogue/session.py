@@ -23,6 +23,8 @@ class Session:
     urgency: str | None = None
     urgency_reasons: list = field(default_factory=list)
     emergency: dict | None = None
+    mh_flags: list = field(default_factory=list)
+    mh_done: bool = False
     advice_given: list = field(default_factory=list)
     followups: list = field(default_factory=list)
     transcript: list = field(default_factory=list)

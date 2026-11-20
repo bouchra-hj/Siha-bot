@@ -17,6 +17,10 @@ TEMPLATES = {
         "closing": "نقدر نعاونك أي وقت. سلامة!",
         "recheck": "دوّرت التحليل من جديد حسب اللي قلتي: {symptoms}.",
         "unknown": "مدّي شي تفاصيل أخرى: منذ شحال بدأت ليك، وواش عندك أعراض أخرى؟",
+        "mh_intro": "شفت بعض العبارات ديالك، وبغيت نفهم مزيان. حتى حاجة ماشي عيب — اللي كتقول هنا كيبقى سرّي.",
+        "mh_destigma": "الاضطراب النفسي ماشي جنون — راه مرض بحال أي مرض آخر كيتعالج. بزاف ديال الناس كيتعالجو ويعيشو مزيان.",
+        "mh_referral_psychiatre": "التقييم ديال طبيب نفساني (psychiatre) حاجة مهمة. الـrapport ديالك رقم {dossier} وجّه ليه.",
+        "mh_referral_psychologue": "بالمشاهدة ديالك، المقابلة مع الطبيب النفسي (psychologue) باش تهدرو وتلقى خيوط. الـrapport ديالك رقم {dossier}.",
     },
     "ar": {
         "greeting": "السلام عليكم {name}! أنا مساعد طبي ذكي. ما الذي يزعجك؟ ما هي أعراضك؟",
@@ -36,6 +40,10 @@ TEMPLATES = {
         "closing": "أنا هنا لمساعدتك دائمًا. مع السلامة!",
         "recheck": "أعدت التحليل بناءً على ما قلته: {symptoms}.",
         "unknown": "أعطني تفاصيل أخرى: منذ متى بدأت الأعراض، وهل عندك أعراض أخرى؟",
+        "mh_intro": "لاحظت بعض الأمور في كلامك، وأريد أن أفهمها جيدا. لا عيب في ذلك — ما ستقوله هنا سيبقى سرا.",
+        "mh_destigma": "الاضطراب النفسي ليس جنونا — إنه مرض كغيره يمكن علاجه. كثيرون يتعالجون ويعيشون بشكل جيد.",
+        "mh_referral_psychiatre": "التقييم من طبيب نفسي (psychiatre) مهم. تقريرك رقم {dossier} موجّه إليه.",
+        "mh_referral_psychologue": "بناء على وضعك، أقترح جلسة مع الطبيب النفسي المساعد (psychologue). تقريرك رقم {dossier}.",
     },
     "fr": {
         "greeting": "Bonjour {name} ! Je suis votre assistant medico-intelligent. Que ressentez-vous ? Quels sont vos symptomes ?",
@@ -55,6 +63,10 @@ TEMPLATES = {
         "closing": "Je reste disponible. Bon retablissement !",
         "recheck": "Re-analyse selon vos mots : {symptoms}.",
         "unknown": "Donnez-moi plus de details : depuis combien de temps et avez-vous d'autres symptomes ?",
+        "mh_intro": "J'ai remarque certains elements dans vos mots et je veux bien comprendre. Il n'y a aucune honte — tout ce que vous dites ici reste confidentiel.",
+        "mh_destigma": "Un trouble psychique n'est pas de la folie — c'est un maladie comme une autre qui se soigne. Beaucoup de personnes suivent un traitement et vont bien.",
+        "mh_referral_psychiatre": "Une evaluation par un psychiatre est importante. Votre rapport numero {dossier} lui est destine.",
+        "mh_referral_psychologue": "Au vu de votre situation, une seance avec un psychologue serait un bon premier pas. Votre rapport numero {dossier}.",
     },
 }
 

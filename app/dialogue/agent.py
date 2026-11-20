@@ -3,6 +3,7 @@ import uuid
 from ..core.detector import SymptomDetector
 from ..core.normalize import normalize_text
 from ..core.emergency import EmergencyService
+from ..core.mental_health import MentalHealthScreening
 import types
 
 from ..core.language import detect_language
@@ -52,6 +53,7 @@ class MedicalAgent:
         self.kb = kb or KnowledgeBase()
         self.emergency = emergency or EmergencyService()
         self.doctors = doctors or DoctorDirectory()
+        self.mh = MentalHealthScreening(emergency=self.emergency)
         self.detector = SymptomDetector(self.kb.symptoms)
         self.sessions: dict[str, Session] = {}
 
@@ -59,6 +61,7 @@ class MedicalAgent:
         self.kb.reload()
         self.emergency = EmergencyService()
         self.doctors.reload()
+        self.mh.reload()
         self.detector = SymptomDetector(self.kb.symptoms)
 
     def create_session(self, payload: dict) -> Session:
@@ -95,18 +98,35 @@ class MedicalAgent:
         if analysis.duration:
             session.duration = analysis.duration
 
-        if analysis.severity == "SEVERE":
-            session.severity = "SEVERE"
         emergency_flag = self.emergency.triggered(text, analysis.symptoms)
         urgency, reasons = self._session_urgency(session, analysis, emergency_flag)
         session.urgency, session.urgency_reasons = urgency, reasons
 
-        if emergency_flag or urgency == "EMERGENCY":
+        # --- Sante mentale : detection en priorite de crise ---
+        mh_flags = self.mh.screen_text(text)
+        for fid in mh_flags:
+            if fid not in session.mh_flags:
+                session.mh_flags.append(fid)
+
+        if self.mh.is_crisis(text):
+            session.mh_flags = [f for f in session.mh_flags if f != "crisis"]
+            session.mh_flags.insert(0, "crisis")
+            session.phase = "mh_crisis"
+            reply = self.mh.crisis_reply(lang)
+        elif emergency_flag or urgency == "EMERGENCY":
             session.emergency = emergency_flag or {"reason": "triage", "numbers": self.emergency.numbers}
             session.phase = "emergency"
             reply = self._final_reply(session, lang, "EMERGENCY")
+        elif session.phase == "mh_screening":
+            if session.followups:
+                reply = self._next_followup(session)
+            else:
+                session.mh_done = True
+                reply = self._final_reply(session, lang, urgency)
+                session.phase = "briefed"
         elif _is_stop_message(text):
-            if session.symptoms:
+            session.mh_done = True
+            if session.symptoms or session.mh_flags:
                 session.followups = []
                 reply = self._final_reply(session, lang, urgency)
                 session.phase = "briefed"
@@ -118,15 +138,24 @@ class MedicalAgent:
                     session.phase = "followups"
                     self._queue_followups(session)
                     reply = self._next_followup(session)
+                elif mh_flags and not session.mh_done:
+                    session.phase = "mh_screening"
+                    reply = self._start_mh_screening(session, lang)
                 elif analysis.duration or analysis.severity != "NORMAL":
                     reply = template(lang, "unknown")
                 else:
                     reply = template(lang, "ask_open")
             elif session.followups:
                 reply = self._next_followup(session)
+            elif mh_flags and not session.mh_done:
+                session.phase = "mh_screening"
+                reply = self._start_mh_screening(session, lang)
             else:
                 reply = self._final_reply(session, lang, urgency)
                 session.phase = "briefed"
+        elif mh_flags and not session.mh_done:
+            session.phase = "mh_screening"
+            reply = self._start_mh_screening(session, lang)
         else:
             reply = self._final_reply(session, lang, urgency)
             session.phase = "briefed"
@@ -134,6 +163,16 @@ class MedicalAgent:
         session.add_agent_message(reply)
         session.last_reply = reply
         return self.turn_payload(session, reply, lang, analysis)
+
+    def _start_mh_screening(self, session: Session, lang: str) -> str:
+        fid = next((f for f in session.mh_flags if f != "crisis"), None)
+        if fid is None:
+            session.mh_done = True
+            return self._final_reply(session, lang, session.urgency or "SELF_CARE")
+        dis = self.mh.get(fid) or {}
+        session.followups = list(dis.get("screening_questions", []))
+        intro = template(lang, "mh_intro")
+        return intro + "\n" + self._next_followup(session)
 
     def _session_urgency(self, session: Session, analysis, emergency_flag):
         merged = types.SimpleNamespace(
@@ -191,6 +230,22 @@ class MedicalAgent:
             lines.append(self.emergency.header_text(lang))
             lines.append(template(lang, "emergency_line").format(numbers=nums))
 
+        if session.mh_flags:
+            lines.append(template(lang, "mh_destigma"))
+            for fid in [f for f in session.mh_flags if f != "crisis"][:2]:
+                dis = self.mh.get(fid) or {}
+                adv = dis.get("advice", {})
+                items = adv.get(lang) or adv.get("darija") or adv.get("fr") or adv.get("ar") or []
+                if items:
+                    lines.append("• " + " \u2022 ".join(list(dict.fromkeys(items))[:2]))
+                ref = dis.get("referral")
+                if ref == "psychiatre":
+                    lines.append(template(lang, "mh_referral_psychiatre").format(dossier=session.dossier_number))
+                elif ref == "psychologue":
+                    lines.append(template(lang, "mh_referral_psychologue").format(dossier=session.dossier_number))
+            if "crisis" in session.mh_flags:
+                lines.append(self.mh.crisis_reply(lang))
+
         specialties = self._recommended_specialties(session)
         if session.speaker.get("city") and urgency != "EMERGENCY":
             docs = self.doctors.find(city=session.speaker["city"], specialties=specialties)
@@ -222,6 +277,15 @@ class MedicalAgent:
             for s in self.kb.get(sid).get("specialties", []):
                 if s not in specs:
                     specs.append(s)
+        for fid in session.mh_flags:
+            if fid == "crisis":
+                if "psychiatre" not in specs:
+                    specs.append("psychiatre")
+                continue
+            dis = self.mh.get(fid) or {}
+            for s in dis.get("specialties", []) or [dis.get("referral", "psychiatre")]:
+                if s not in specs:
+                    specs.append(s)
         return specs or ["generaliste"]
 
     def turn_payload(self, session: Session, reply: str, lang: str, analysis) -> dict:
@@ -245,6 +309,7 @@ class MedicalAgent:
             "urgency": session.urgency or ("EMERGENCY" if session.emergency else None),
             "urgency_reasons": session.urgency_reasons,
             "emergency": session.emergency,
+            "mh_flags": list(session.mh_flags),
             "recommended_specialties": self._recommended_specialties(session),
             "reply": reply,
             "speak": reply,
