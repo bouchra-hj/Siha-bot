@@ -35,6 +35,28 @@ python app.py            # http://127.0.0.1:5000
 > `wsgi.py` est le point d'entree production : le package moteur `app/` masque
 > `app.py` en Python, donc gunicorn doit passer par `wsgi:app`.
 
+## Mettre en ligne gratuitement SANS carte bancaire (Hugging Face Spaces)
+
+1. Creer un compte sur https://huggingface.co (gratuit).
+2. En haut a droite : avatar → Settings → Access Tokens → **New token** (role `write`) → copier le token `hf_...`.
+3. Creer le Space : https://huggingface.co/new-space → Nom : `sahabot-clinical` → Licence MIT → **SDK : Docker** (Blank) → Public → Create.
+4. Dans un terminal :
+
+```bash
+git clone https://github.com/bouchra-hj/Siha-bot.git sahabot-space
+cd sahabot-space
+rm -rf .git
+git init -b main
+git remote add space https://bouchra-hj:<VOTRE_TOKEN_HF>@huggingface.co/spaces/bouchra-hj/sahabot-clinical
+git add -A
+git commit -m "SAHABOT Clinical sur HF Spaces"
+git push -u space main
+```
+
+5. Le build prend ~2-3 min : l'app sera sur `https://bouchra-hj-sahabot-clinical.hf.space`.
+
+> Le `Dockerfile` a la racine est deja pret pour HF Spaces (port 7860).
+
 ## Comptes de demonstration
 
 | Role    | Identifiant | Mot de passe | Remarques |
