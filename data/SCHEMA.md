@@ -52,3 +52,33 @@
   ]
 }
 ```
+
+## mental_health.json (sante mentale — selection DSM-5)
+
+```json
+{
+  "disorders": [
+    {
+      "id": "mh_depression",
+      "dsm_code": "F32 / F33",
+      "label": {"darija": "...", "ar": "...", "fr": "..."},
+      "what_short": {"darija": "...", "ar": "...", "fr": "..."},
+      "expressions": {"darija": ["..."], "ar": ["..."], "fr": ["..."]},
+      "screening_questions": [{"darija": "...", "ar": "...", "fr": "..."}],
+      "advice": {"darija": ["..."], "ar": ["..."], "fr": ["..."]},
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT"
+    }
+  ],
+  "crisis": {
+    "expressions": {"darija": ["..."], "ar": ["..."], "fr": ["..."]},
+    "reply": {"darija": "...", "ar": "...", "fr": "..."}
+  }
+}
+```
+
+- `referral` : `psychiatre` (troubles severes : psychose, bipolarite, crise...) ou `psychologue` (1er recours : anxiete, phobie sociale, TOC...).
+- `base_urgency` : `CONSULT` ou `CONSULT_URGENT` (psychose, TCA severes...).
+- La **crise** (suicide / auto-agressivite) court en priorite absolue : reponse immediate avec numeros 150 / 19.
+- Le manuel de reference (`data/manuals/DSM-5_FR_2015.pdf`) sert uniquement a la redaction des textes : on y stocke des reformulations courtes et propres, jamais de passages reproduits.
+- Un reglage du rendu s'appelle `specialties` (optionnel) ; sinon le champ `referral` sert de specialite recommandee.

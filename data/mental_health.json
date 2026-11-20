@@ -1,0 +1,679 @@
+{
+  "version": "0.1.0",
+  "source": "DSM-5 (American Psychiatric Association, 2013 ; traduction francaise Elsevier Masson 2015). Resumes et expressions rediges pour l'application ; ne remplace pas un diagnostic medical.",
+  "disorders": [
+    {
+      "id": "mh_depression",
+      "dsm_code": "F32 / F33",
+      "label": {
+        "darija": "الاكتئاب",
+        "ar": "الاكتئاب",
+        "fr": "Depression (trouble depressif caracterise)"
+      },
+      "what_short": {
+        "darija": "حزن وثقل فالروح بزاف ديال الوقت، والاهتمام كيطيح حتى فالحوايج اللي كنتي كتبغيهم",
+        "ar": "حزن دائم مع فقدان الاهتمام والمتعة",
+        "fr": "Tristesse persistante, perte d'interet et de plaisir"
+      },
+      "expressions": {
+        "darija": [
+          "كنحس براسي خانق",
+          "حاس براسي مخنوق",
+          "كنبكي بلا سباب",
+          "ما كاين شي حاجة كايففرحني",
+          "كنحس بلحزن وياسر",
+          "حاس براسي فارغ"
+        ],
+        "ar": [
+          "أشعر بالاكتئاب",
+          "أشعر بثقل في نفسي",
+          "لا يفرحني شيء",
+          "أشعر بالحزن الشديد"
+        ],
+        "fr": [
+          "je me sens deprime",
+          "je me sens tres triste",
+          "je n'aime plus rien",
+          "je me sens vide"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الشعور كاين معاك أكثر من أسبوعين تقريبا كل نهار؟",
+          "ar": "هل هذا الشعور موجود معك منذ أكثر من أسبوعين تقريبا كل يوم؟",
+          "fr": "Ce sentiment dure plus de deux semaines, presque chaque jour ?"
+        },
+        {
+          "darija": "واش النوم ولا الشهية ولا الطاقة تبدلو عليك؟ ولا واش كتحس براسك ما عندوش قيمة؟",
+          "ar": "هل تغير النوم أو الشهية أو الطاقة؟ وهل تشعر بأنك بلا قيمة؟",
+          "fr": "Sommeil, appetit ou energie ont-ils change ? Vous sentez-vous sans valeur ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "حاول تخرج كل نهار شوية فالشمس والحركة — كيخفف الحال",
+          "الهضر مع شخص كيقرّربيه كتخفف الشعور — موضوعك هنا سرّي"
+        ],
+        "ar": [
+          "مارس المشي والتعرض لأشعة الشمس يوميا",
+          "تحدث مع شخص تثق به — سرك محفوظ"
+        ],
+        "fr": [
+          "Marchez chaque jour ; tout reste confidentiel",
+          "Parlez a une personne de confiance"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_anxiety",
+      "dsm_code": "F41.1",
+      "label": {
+        "darija": "القلق والهول",
+        "ar": "القلق العام",
+        "fr": "Trouble anxieux generalise"
+      },
+      "what_short": {
+        "darija": "هول وقلق دايم على كولشي، كيتساليش حتى إلا الوضع يبدل",
+        "ar": "قلق مفرط يصعب السيطرة عليه في معظم الأيام",
+        "fr": "Inquietudes excessives et difficiles a controler, presque tous les jours"
+      },
+      "expressions": {
+        "darija": [
+          "كنخاف بلا سباب",
+          "كنقلق على كلشي",
+          "قلبي كيدق بزاف",
+          "كنتوتر وياسر"
+        ],
+        "ar": [
+          "أخاف دون سبب",
+          "أقلق من كل شيء",
+          "أشعر بتوتر شديد",
+          "لا أستطيع التوقف عن القلق"
+        ],
+        "fr": [
+          "j'ai peur sans raison",
+          "je m'inquiete pour tout",
+          "je suis tres stresse"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الهول كيقعد معاك نهار كامل وكيتكرر بزاف ديال الوقت؟",
+          "ar": "هل هذا القلق دائم ويستمر معك معظم الوقت؟",
+          "fr": "Ces inquietudes sont-elles presentes presque tous les jours depuis plusieurs mois ?"
+        },
+        {
+          "darija": "واش صعيب عليك توقف الهول حتى إلا بغيت؟ ولا كيدير ليك مشكل فالنوم؟",
+          "ar": "هل يصعب عليك إيقاف القلق؟ هل يسبب لك مشاكل في النوم؟",
+          "fr": "Est-ce difficile a controler ? Cela perturbe-t-il votre sommeil ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "تمارين التنفس: نشّد النفس 4 ثواني، بقّا 7، خرّج 8",
+          "قَصّر فالقهوة والشاي (الكافيين) ملي كتوتر"
+        ],
+        "ar": [
+          "مارس تمارين التنفس العميق",
+          "قلل من الكافيين"
+        ],
+        "fr": [
+          "Exercez la respiration profonde (4-7-8)",
+          "Reduisez la cafeine"
+        ]
+      },
+      "referral": "psychologue",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_panic",
+      "dsm_code": "F41.0",
+      "label": {
+        "darija": "نوبات الهلع",
+        "ar": "نوبات الهلع",
+        "fr": "Trouble panique"
+      },
+      "what_short": {
+        "darija": "خوف قوي كيجي فجأة، القلب كيدق بزاف، وكتحس غادي تموت — ولّاو الجلسات ما كيقتلوش",
+        "ar": "نوبات خوف مفاجئة مع خفقان قوي وضيق في الصدر",
+        "fr": "Crises de peur soudaines avec palpitations"
+      },
+      "expressions": {
+        "darija": [
+          "كيجيني خوف فجأة",
+          "جلسة ديال الهلع جات لي",
+          "قلبي كيدق بزاف وجيني خوف",
+          "حيّل لي بلي غادي نموت فجأة"
+        ],
+        "ar": [
+          "يأتي خوف مفاجئ شديد",
+          "نوبة هلع",
+          "أشعر بأنني سأموت فجأة"
+        ],
+        "fr": [
+          "crise de panique",
+          "peur qui vient d'un coup",
+          "j'ai eu l'impression de mourir"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الخوف كيجي فجأة وعادة كيمشي وشوّخ غير ف 10 دقايق؟",
+          "ar": "هل يأتي هذا الخوف فجأة ويخفت خلال دقائق؟",
+          "fr": "La crise atteint son maximum en quelques minutes puis s'apaise ?"
+        },
+        {
+          "darija": "واش دوزتي فحوصات فالطبيب (قلب، رئة) وما لقاو لا حاجة؟",
+          "ar": "هل أجريت فحوصات طبية (قلب، رئة) دون نتائج مرضية؟",
+          "fr": "Avez-vous fait des examens (coeur, poumons) sans anomalie ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "ملي تجي الجلسة: قعد، تنفس بشويش، قول بيناتك: هادي جلسة هول وكيمشي",
+          "الجلسة ما كتقتلش — والطبيب عندها حل"
+        ],
+        "ar": [
+          "خلال النوبة: اجلس وتنفس ببطء",
+          "النوبات غير خطيرة ويمكن علاجها"
+        ],
+        "fr": [
+          "Pendant la crise : respirez lentement",
+          "Les crises se soignent bien"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_phobie_sociale",
+      "dsm_code": "F40.1",
+      "label": {
+        "darija": "الخوف من الناس",
+        "ar": "الرهاب الاجتماعي",
+        "fr": "Phobie sociale"
+      },
+      "what_short": {
+        "darija": "خوف زائد من المواقف الاجتماعية والهدرة قدام الناس",
+        "ar": "خوف زائد من المواقف الاجتماعية والتحدث أمام الناس",
+        "fr": "Peur intense des situations sociales et du regard des autres"
+      },
+      "expressions": {
+        "darija": [
+          "كنخاف نهضر قدام الناس",
+          "كنتفادى الناس",
+          "كنحس الناس كينظرو ليا"
+        ],
+        "ar": [
+          "أخاف التحدث أمام الناس",
+          "أتجنب الناس",
+          "أشعر أن الناس ينظرون إلي"
+        ],
+        "fr": [
+          "j'ai peur de parler devant les gens",
+          "j'evite les gens",
+          "je me sens juge par les autres"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الخوف كيمنعك من الخدمة ولا القراية ولا العلاقات؟",
+          "ar": "هل يمنعك هذا الخوف من العمل أو الدراسة أو العلاقات؟",
+          "fr": "Cette peur gene-t-elle votre travail ou vos relations ?"
+        },
+        {
+          "darija": "ملي كتلقا الناس، واش كيحمر ليك الوجه وتدق النبضة؟",
+          "ar": "عند مواجهة الناس، هل يتحمر وجهك ويتسارع نبضك؟",
+          "fr": "Face aux autres : rougeurs, coeur qui s'accelere ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "بدا بمواقف بسيطة وتدرّج شوية بشوية",
+          "التعرض التدريجي مع معالج كيخفف الشعور"
+        ],
+        "ar": [
+          "ابدأ بمواقف بسيطة وتدرّج",
+          "التعرض التدريجي مع معالج فعال"
+        ],
+        "fr": [
+          "Commencez par des situations simples et progressez",
+          "L'exposition graduelle avec un therapeute fonctionne"
+        ]
+      },
+      "referral": "psychologue",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_toc",
+      "dsm_code": "F42",
+      "label": {
+        "darija": "الوسواس القهري",
+        "ar": "الوسواس القهري",
+        "fr": "Trouble obsessionnel-compulsif"
+      },
+      "what_short": {
+        "darija": "أفكار كيعاودو براسهم بلا ما بغيتي، ولا حركات كتكررها: غسل اليدين، التأكد",
+        "ar": "أفكار متكررة مزعجة أو أفعال لا تستطيع إيقافها",
+        "fr": "Pensees intrusives repetees et comportements repetitifs"
+      },
+      "expressions": {
+        "darija": [
+          "كنغسل يدّي مرات وكثر",
+          "أفكار كيعاودو ليا بلا ما بغيت",
+          "كنتثبت من كل شي كيف كيف"
+        ],
+        "ar": [
+          "أغسل يدي باستمرار",
+          "أفكار متكررة لا أستطيع إيقافها",
+          "أتحقق من الأشياء مرارا"
+        ],
+        "fr": [
+          "je me lave les mains sans cesse",
+          "des pensees reviennent sans arret",
+          "je verifie tout sans cesse"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الأفكار ولا الحركات كياكلو منك بزاف ديال الوقت ولا كيرفسو عليك؟",
+          "ar": "هل تأخذ هذه الأفكار وقتا كبيرا أو تسبب لك معاناة؟",
+          "fr": "Ces pensees prennent-elles beaucoup de temps ou vous font-elles souffrir ?"
+        },
+        {
+          "darija": "ملي كتحاول ما تديرهاش، واش كيجي معاك إحساس خوف؟",
+          "ar": "عند محاولة الامتناع، هل تشعر بعدم ارتياح وخوف؟",
+          "fr": "Quand vous tentez de resister, ressentez-vous de l'angoisse ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "ما كتخافش — هادي ماشي دليل على الجنون، راهي حالة كتتعالج مزيان",
+          "العلاج السلوكي المعرفي كيعطي نتائج مزيانة"
+        ],
+        "ar": [
+          "لا تقلق، هذه حالة قابلة للعلاج",
+          "العلاج السلوكي المعرفي فعال جدا"
+        ],
+        "fr": [
+          "Ce n'est ni de la folie ni une faiblesse ; cela se soigne tres bien",
+          "La TCC est tres efficace"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_ptsd",
+      "dsm_code": "F43.1",
+      "label": {
+        "darija": "اضطراب ما بعد الصدمة",
+        "ar": "اضطراب ما بعد الصدمة",
+        "fr": "Etat de stress post-traumatique"
+      },
+      "what_short": {
+        "darija": "بعد حادثة صعيبة، الذكريات كيرجعو بلا ما تحب وكتيجيو الكوابيس",
+        "ar": "بعد حدث صادم: عودة الذكريات والكوابيس والتجنب",
+        "fr": "Apres un evenement grave : souvenirs intrusifs, cauchemars, evitement"
+      },
+      "expressions": {
+        "darija": [
+          "ذكريات ديال الحادثة كترجع ليا",
+          "كيجيو ليا كوابيس على الحادثة",
+          "كنتفادى البلاصة فين وقع ليا الحادث"
+        ],
+        "ar": [
+          "تعود إلي ذكريات الحادثة",
+          "كوابيس مرعبة بعد الحادث",
+          "أتجنب الأماكن المرتبطة بالحدث"
+        ],
+        "fr": [
+          "les souvenirs de l'accident reviennent",
+          "des cauchemars apres l'evenement",
+          "j'evite les lieux ou c'est arrive"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الذكريات ولا الكوابيس، قاعدين معاك أكثر من شهر؟",
+          "ar": "هل استمرت هذه الذكريات أكثر من شهر؟",
+          "fr": "Ces symptomes durent-ils depuis plus d'un mois ?"
+        },
+        {
+          "darija": "واش كتفادى البلاصات ولا المواقف اللي كتفكرك بالحادثة؟",
+          "ar": "هل تتجنب الأماكن التي تذكرك بالحدث؟",
+          "fr": "Evitez-vous les lieux lies a l'evenement ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "هاد استجابة معروفة عند بزاف ديال الناس، وعندها علاج ممكن",
+          "العلاجات المتخصصة كتحسّن الحال بزاف"
+        ],
+        "ar": [
+          "هذه حالة معروفة وقابلة للعلاج",
+          "العلاج المتخصص فعال جدا"
+        ],
+        "fr": [
+          "Cette reaction a un nom et se traite",
+          "Les therapies specialisees (EMDR...) sont tres efficaces"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_insomnie",
+      "dsm_code": "F51.0",
+      "label": {
+        "darija": "الأرق",
+        "ar": "الأرق المزمن",
+        "fr": "Trouble de l'insomnie"
+      },
+      "what_short": {
+        "darija": "صعوبة فالنوم ولا نبير مرات فالليلة، أكثر من 3 ليالي فالاسبوع عامل شهر",
+        "ar": "صعوبة في النوم معظم الليالي لمدة شهر",
+        "fr": "Difficultes d'endormissement depuis un mois au moins"
+      },
+      "expressions": {
+        "darija": [
+          "ما كنرقدش كل ليلة",
+          "قعدت شهور ما كنرقدش مزيان",
+          "كنقعد فالفراش ساعات بلا نوم"
+        ],
+        "ar": [
+          "لا أنام كل ليلة",
+          "أشهر دون نوم جيد",
+          "أقضى ساعات دون نوم"
+        ],
+        "fr": [
+          "je n'arrive pas a dormir",
+          "je passe des heures au lit sans dormir"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الأرق عامل أكثر من شهر، 3 ليالي فالاسبوع على الأقل؟",
+          "ar": "هل استمر الأرق أكثر من شهر؟",
+          "fr": "Cela dure plus d'un mois, au moins 3 nuits par semaine ?"
+        },
+        {
+          "darija": "هاد الأرق كيدير ليك مشكل فالشغل ولا التركيز ولا المزاج؟",
+          "ar": "هل يسبب لك مشاكل نهارا (تركيز، طاقة، مزاج)?",
+          "fr": "Cette insomnie perturbe-t-elle votre journee ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "بعّد التيليفوزن ساعة قبل النوم",
+          "مشروب دافع (بابونج) قبل النوم — كيعاون"
+        ],
+        "ar": [
+          "بعّد الهاتف ساعة قبل النوم",
+          "شاي البابونج مساء — مفيد"
+        ],
+        "fr": [
+          "Arretez les ecrans une heure avant de dormir",
+          "Une infusion de camomille le soir peut aider"
+        ]
+      },
+      "referral": "psychologue",
+      "base_urgency": "CONSULT"
+    },
+    {
+      "id": "mh_bipolaire",
+      "dsm_code": "F31",
+      "label": {
+        "darija": "الاضطراب ثنائي القطب",
+        "ar": "الاضطراب ثنائي القطب",
+        "fr": "Trouble bipolaire"
+      },
+      "what_short": {
+        "darija": "المزاج كيتقلب: مرات فرح زايد وطاقة بزاف، ومرات طاح الحال",
+        "ar": "تقلب مزاجي شديد: فترات أمامية مرتفعة وفترات انخفاض",
+        "fr": "Alternance de periodes maniaques et depressives"
+      },
+      "expressions": {
+        "darija": [
+          "مرات كون فرحان بزاف بلا سبب ومرات مخنوق",
+          "طاقة زايدة بزاف وما كنرقدش بغيت ندير كولشي"
+        ],
+        "ar": [
+          "مرات فرح شديد دون سبب ومرات اكتئاب",
+          "طاقة هائلة دون نوم"
+        ],
+        "fr": [
+          "tantot tres heureux tantot tres bas",
+          "une energie exuberante sans dormir"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الفترات كتدوم أيام؟",
+          "ar": "هل تستمر هذه الفترات أياما كاملة؟",
+          "fr": "Ces periodes durent-elles plusieurs jours d'affilee ?"
+        },
+        {
+          "darija": "هاد الشي كيف دير مشاكل فالخدمة ولا العلاقات ولا الفلوس؟",
+          "ar": "هل يسبب مشاكل في العمل أو العلاقات أو المال؟",
+          "fr": "Cela cree-t-il des problemes au travail ou en famille ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "هادي خاصها تقييم من طبيب نفسي، والعلاج راه فعّال",
+          "سجّل المزاج ديالك كل نهار باش توريه للطبيب"
+        ],
+        "ar": [
+          "يحتاج إلى تقييم طبيب نفسي، والعلاج فعال",
+          "سجل المزاج يوميا"
+        ],
+        "fr": [
+          "Une evaluation par un psychiatre est necessaire ; le traitement marche bien"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT_URGENT"
+    },
+    {
+      "id": "mh_psychose",
+      "dsm_code": "F20 - F29",
+      "label": {
+        "darija": "اضطرابات الإدراك والواقع",
+        "ar": "الفصام والاضطرابات الذهانية",
+        "fr": "Troubles psychotiques"
+      },
+      "what_short": {
+        "darija": "سماع أصوات ما كاينينش، ولا شك قوي بالناس وحدة",
+        "ar": "سماع أصوات غير موجودة، وشكوك غير مبررة",
+        "fr": "Hallucinations, delires, isolement"
+      },
+      "expressions": {
+        "darija": [
+          "كنسمع أصوات ما كاينينش",
+          "كنشوف حوايج ما كاينينش",
+          "الناس كيحكو عليا بالهاتف"
+        ],
+        "ar": [
+          "أسمع أصواتا غير موجودة",
+          "أرى أشياء لا يراها الآخرون",
+          "الناس يتحاورون عني"
+        ],
+        "fr": [
+          "j'entends des voix qui n'existent pas",
+          "les gens parlent de moi"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "هاد الأصوات ولا الشكوك — بداو زمان ولا دابا؟",
+          "ar": "متى بدأت هذه الأصوات أو الشكوك؟",
+          "fr": "Quand ces voix ont-elles commence ?"
+        },
+        {
+          "darija": "هاد الشي كيخليك تعزل من الناس ولا عندك مشاكل معاهم؟",
+          "ar": "هل يجعلك تعزل أو مشاكل مع الآخرين؟",
+          "fr": "Cela vous isole-t-il ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "هادي خاصها تقييم من طبيب نفسي بسرعة، والعلاج راه موجود وفعّال",
+          "حاول تبقى مع شخص كيثق فيه حتى للميعاد"
+        ],
+        "ar": [
+          "هذا يتطلب تقييم طبيب نفسي قريبا والعلاج موجود",
+          "ابق مع شخص تثق به حتى الموعد"
+        ],
+        "fr": [
+          "Consulter un psychiatre rapidement ; des traitements efficaces existent"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT_URGENT"
+    },
+    {
+      "id": "mh_tca",
+      "dsm_code": "F50",
+      "label": {
+        "darija": "اضطرابات الأكل",
+        "ar": "اضطرابات الأكل",
+        "fr": "Troubles des conduites alimentaires"
+      },
+      "what_short": {
+        "darija": "علاقة مخربة مع الكل: قيد شديد ولا نوبات كتاكيل بزاف بلا ما شبع",
+        "ar": "علاقة غير صحية مع الأكل: تقييد شديد أو نوبات افراط",
+        "fr": "Restriction severe ou acces bulimiques"
+      },
+      "expressions": {
+        "darija": [
+          "كنخاف من الوزن وكنقّي كل شي فالكل",
+          "كنشوفه سمين وكنتقّي بعد الكل"
+        ],
+        "ar": [
+          "أخاف من زيادة الوزن فأمتنع عن الأكل",
+          "أتحرى بعد الأكل"
+        ],
+        "fr": [
+          "j'ai peur de grossir donc je ne mange presque pas",
+          "je me fais vomir apres manger"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "الوزن ديالك نقص بزاف ماشي؟",
+          "ar": "هل نقص الوزن كبير؟",
+          "fr": "Votre poids a-t-il beaucoup baisse ces derniers mois ?"
+        },
+        {
+          "darija": "الكل كيشغل راسك تفكيرك ديما؟",
+          "ar": "هل الأكل يشغل تفكيرك دائما؟",
+          "fr": "La nourriture occupe-t-elle vos pensees en permanence ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "هادي حالة كتتعالج: مختص نفسي + طبيب عام + إشراف على الغذاء",
+          "ما تبقىش وحدك — التقييم ضروري"
+        ],
+        "ar": [
+          "هذه حالة قابلة للعلاج",
+          "الإشراف من مختص ضروري"
+        ],
+        "fr": [
+          "Maladie connue et soignable (psy + medecin + nutritionniste)",
+          "Une evaluation est necessaire"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT_URGENT"
+    },
+    {
+      "id": "mh_substance",
+      "dsm_code": "F10 - F16",
+      "label": {
+        "darija": "الاستعمال المفرط للمواد",
+        "ar": "استعمال المواد",
+        "fr": "Usage de substances"
+      },
+      "what_short": {
+        "darija": "شراب ولا حشيش ولا دوا كتستعملهم بزاف وبشكل فرض",
+        "ar": "استعمال مفرط ومكرر رغم الضرر",
+        "fr": "Usage repete d'alcool, cannabis ou medicaments malgre les dommages"
+      },
+      "expressions": {
+        "darija": [
+          "ما نقدرش نعيش بلا الحشيش",
+          "ما نقدرش نوقف الشراب",
+          "كنشرب ولا كندخّل كل نهار"
+        ],
+        "ar": [
+          "لا يمكنني العيش دون الحشيش",
+          "لا أستطيع التوقف عن الشرب"
+        ],
+        "fr": [
+          "je ne peux pas m'arreter de boire",
+          "je consomme tous les jours"
+        ]
+      },
+      "screening_questions": [
+        {
+          "darija": "كنت محتاج تزّاد الكمية باش تحس بنفس الأثر؟",
+          "ar": "هل تحتاج إلى زيادة الكمية للحصول على نفس التأثير؟",
+          "fr": "Avez-vous besoin d'augmenter la dose pour le meme effet ?"
+        },
+        {
+          "darija": "ملي كتحاول توقف، واش كيجيو ليك أعراض مزعجة؟",
+          "ar": "عند محاولة التوقف، هل تظهر لك أعراض مزعجة؟",
+          "fr": "Symptomes desagreables a l'arret ?"
+        }
+      ],
+      "advice": {
+        "darija": [
+          "الإقلاع أكثر أمان بإشراف طبي",
+          "الدعم النفسي كيخلي النجاح أسهل"
+        ],
+        "ar": [
+          "الإقلاع أكثر أمانا بإشراف طبي",
+          "الدعم النفسي يزيد فرص النجاح"
+        ],
+        "fr": [
+          "L'arret est plus sur avec un suivi medical"
+        ]
+      },
+      "referral": "psychiatre",
+      "base_urgency": "CONSULT_URGENT"
+    }
+  ],
+  "crisis": {
+    "expressions": {
+      "darija": [
+        "بغيت نموت",
+        "بغيت نقتل راسي",
+        "ما بغيتش نعيش",
+        "بغيت ننهي حياتي",
+        "فكر فالانتحار"
+      ],
+      "ar": [
+        "أريد أن أموت",
+        "أفكر في الانتحار",
+        "لا أريد أن أعيش",
+        "أنهي حياتي"
+      ],
+      "fr": [
+        "je veux mourir",
+        "je pense au suicide",
+        "je ne veux plus vivre",
+        "mettre fin a mes jours",
+        "suicide"
+      ]
+    },
+    "reply": {
+      "darija": "هنا معاك، وما غا تبقى بوحدك. اللي كتحس بيه ثقيل بزاف، ولكن هاد اللحظة كتدوز بالعاون — دغيا: عيّط ل 150 (الحماية المدنية) ولا 19 (الشرطة)، ولا سير لأقرب مستشفى. وبلغ شخص كيثق فيه من دابا — صاحب ولا واحد من العائلة. الحياة ديالك مهمة والمعالجة كاينة.",
+      "ar": "نحن معك، ولن تبقى وحيدا. ما تشعر به ثقيل، لكن هذه اللحظة الصعبة تمر بالعاون — فورا: اتصل بـ 150 (الحماية المدنية) أو 19 (الشرطة)، أو اذهب لأقرب مستشفى. وأبلغ شخصا تثق به الآن. حياتك مهمة والعلاج موجود.",
+      "fr": "Je vous entends et vous n'etes pas seul(e). Ce que vous ressentez est tres lourd, mais cette douleur peut etre travaillee avec de l'aide : appelez vite les secours (150 Protection civile/SAMU, 19 Police), rendez-vous a l'hopital le plus proche, et prevenez une personne de confiance maintenant. Votre vie compte, des solutions existent."
+    }
+  }
+}

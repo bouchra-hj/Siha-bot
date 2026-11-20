@@ -9,14 +9,15 @@ from .knowledge.doctors import DoctorDirectory
 from .reports.generator import build_report
 
 app = FastAPI(
-    title="Tabib AI - moteur medico-intelligent (darija / arabe / francais)",
+    title="Siha-bot - moteur medico-intelligent (darija / arabe / francais)",
     description=(
         "Analyse des messages en darija, arabe et francais, detection des symptomes, "
-        "dialogue medical, triage d'urgence, annuaire de medecins et rapport destine au medecin. "
+        "dialogue medical, triage d'urgence, sante mentale (selection DSM-5 : ecranage et "
+        "orientation psychiatre/psychologue), annuaire de medecins et rapport destine au medecin. "
         "Le mode (texte, appel vocal, messages vocaux) est gere par l'application cliente via ASR/TTS ; "
         "cette API reste texte-entrant / texte-sortant."
     ),
-    version="0.3.0",
+    version="0.4.0",
 )
 
 agent = MedicalAgent()
@@ -46,6 +47,7 @@ def health():
         "status": "ok",
         "knowledge_version": agent.kb.meta.get("version"),
         "symptoms": len(agent.kb.symptoms),
+        "mental_disorders": len(agent.mh.disorders),
     }
 
 
@@ -58,6 +60,8 @@ def analyze(payload: AnalyzeIn):
     return {
         "language": lang,
         "symptoms": analysis.symptoms,
+        "mental_flags": agent.mh.screen_text(payload.text),
+        "mental_crisis": agent.mh.is_crisis(payload.text),
         "detections": [
             {"id": d.symptom_id, "expression": d.expression, "negated": d.negated}
             for d in analysis.detections
@@ -66,6 +70,39 @@ def analyze(payload: AnalyzeIn):
         "duration": analysis.duration,
         "urgency": urgency,
         "urgency_reasons": reasons,
+    }
+
+
+@app.post("/mental/analyze")
+def mental_analyze(payload: AnalyzeIn):
+    """Ecranage sante mentale autonome : crise, troubles (selection DSM-5), orientation."""
+    lang = detect_language(payload.text)
+    crisis = agent.mh.is_crisis(payload.text)
+    flags = agent.mh.screen_text(payload.text)
+    items = []
+    for fid in flags:
+        dis = agent.mh.get(fid)
+        if dis is None:
+            continue
+        items.append({
+            "id": fid,
+            "dsm_code": dis.get("dsm_code"),
+            "label": agent.mh.localized(dis.get("label"), lang),
+            "what_short": agent.mh.localized(dis.get("what_short"), lang),
+            "screening_questions": [
+                agent.mh.localized(q, lang) for q in dis.get("screening_questions", [])
+            ],
+            "advice": [agent.mh.localized(a, lang) for a in dis.get("advice", [])],
+            "referral": dis.get("referral"),
+            "base_urgency": dis.get("base_urgency"),
+        })
+    reply = agent.mh.crisis_reply(lang) if crisis else None
+    return {
+        "language": lang,
+        "crisis": crisis,
+        "flags": flags,
+        "disorders": items,
+        "speak": reply,
     }
 
 
@@ -97,7 +134,7 @@ def get_report(session_id: str):
     session = agent.get(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Session inconnue")
-    return build_report(session, agent.kb)
+    return build_report(session, agent.kb, agent.mh)
 
 
 @app.get("/doctors")
