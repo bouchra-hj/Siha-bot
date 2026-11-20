@@ -1,5 +1,6 @@
 # --- SAHABOT Clinical (app web hackathon) ---
 flask>=3.0
+gunicorn>=21.2
 
 # --- Moteur d'analyse medical (API FastAPI) ---
 fastapi>=0.110

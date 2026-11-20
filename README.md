@@ -19,6 +19,22 @@ pip install -r requirements.txt
 python app.py            # http://127.0.0.1:5000
 ```
 
+## Mettre en ligne (Render.com — mode gratuit)
+
+1. Rendez-vous sur https://dashboard.render.com → **New +** → **Web Service**.
+2. **Connectez le depot GitHub** `bouchra-hj/Siha-bot` (autorisez l'acces).
+3. Dans le formulaire : branche `main`, commande de demarrage
+   `gunicorn wsgi:app --bind 0.0.0.0:$PORT` (le fichier `render.yaml` a la racine
+   pre-remplit tout automatiquement : **New + → Blueprint → deploy**).
+4. Attendez le build (~2 min) → URL du type `https://sahabot-clinical.onrender.com`.
+5. Les controleurs du jury peuvent l'ouvrir sur leur telephone — rien a installer.
+
+> Note : le mode gratuit met le service en veille apres 15 min d'inactivite ;
+> la premiere requete peut prendre ~30 s a reveiller.
+
+> `wsgi.py` est le point d'entree production : le package moteur `app/` masque
+> `app.py` en Python, donc gunicorn doit passer par `wsgi:app`.
+
 ## Comptes de demonstration
 
 | Role    | Identifiant | Mot de passe | Remarques |
