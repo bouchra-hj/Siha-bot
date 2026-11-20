@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>📅 {{ T('Check-in quotidien','المتابعة اليومية','المتابعة اليومية') }}</h1>
+  <p class="lead">{{ T('2 minutes par jour — Saha suit votre évolution entre deux rendez-vous.','دقيقتين فالنهار — سها كتتبع تطورك بين الراندفوات.','دقيقتان يومياً — سها تتابع تطورك بين المواعيد.') }}</p>
+  {% if checkins %}
+  <div class="chart card-inset">
+    <h3>{{ T('Humeur (7 derniers jours)','المزاج (7 أيام الأخيرة)','المزاج (آخر 7 أيام)') }} <small>1={{ T('triste','حزين','حزين') }} → 5={{ T('bien','مزيان','جيد') }}</small></h3>
+    <div class="bars">
+      {% for c in checkins %}
+      <div class="bar-col">
+        <div class="bar" style="height: {{ (c['mood']/5*100)|round|int }}%" data-mood="{{ c['mood'] }}"></div>
+        <small>J{{ c['day'] }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <table class="table">
+    <tr><th>Jour</th><th>{{ T('Humeur','المزاج','المزاج') }}</th><th>{{ T('Sommeil','النوم','النوم') }}</th><th>{{ T('Anxiété','القلق','القلق') }}</th><th>{{ T('Note','ملاحظة','ملاحظة') }}</th></tr>
+    {% for c in checkins %}
+    <tr><td>J{{ c['day'] }}</td><td>{{ c['mood'] }}/5</td><td>{{ c['sleep'] }}/5</td><td>{{ c['anxiety'] }}/5</td><td>{{ c['note'] or '—' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>{{ T('Pas encore de check-in. Commencez aujourd\u2019hui !','مازال ما درتيش المتابعة. بدا اليوم!','لم تبدأ بعد. ابدأ اليوم!') }}</p>
+  {% endif %}
+
+  <h2>{{ T('Check-in du jour','متابعة اليوم','متابعة اليوم') }}</h2>
+  <form method="post" class="auth-form">
+    <label>{{ T('Humeur','المزاج','المزاج') }} (1–5)
+      <input type="range" name="mood" min="1" max="5" value="3" oninput="this.nextElementSibling.textContent=this.value"><b>3</b>
+    </label>
+    <label>{{ T('Sommeil','النوم','النوم') }} (1–5)
+      <input type="range" name="sleep" min="1" max="5" value="3" oninput="this.nextElementSibling.textContent=this.value"><b>3</b>
+    </label>
+    <label>{{ T('Anxiété','القلق','القلق') }} (1–5)
+      <input type="range" name="anxiety" min="1" max="5" value="2" oninput="this.nextElementSibling.textContent=this.value"><b>2</b>
+    </label>
+    <textarea name="note" rows="2" placeholder="{{ T('Bghit nzid...','بغيت نزيد...','أريد أن أضيف...') }}"></textarea>
+    <button class="btn btn-sky wide" type="submit">{{ T('Enregistrer','سجل','احفظ') }}</button>
+  </form>
+</section>
+{% endblock %}

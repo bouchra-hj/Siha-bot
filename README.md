@@ -1,6 +1,62 @@
-# Tabib AI — la partie de l'Intelligence Artificielle
+# SAHABOT Clinical — pre-triage sante mentale (Maroc) + moteur IA medico-trilingue
+
+> Application web complete pour hackathon sante + IA : pre-triage par urgence et suivi a distance
+> en **darija / arabe / francais-Y (arabizi)**. SAHABOT **n'est pas un diagnostic** — c'est un pont
+> entre le patient et le medecin.
+
+# Partie historique : Tabib AI — le moteur d'Intelligence Artificielle
 
 Noyau medico-intelligent pour l'application : il analyse les messages en **darija, arabe et francais**, il detecte les symptomes, il mene le dialogue medical (texte, messages vocaux, appel vocal via le client), il declenche l'urgence avec les numeros Maroc, il propose les medecins par ville/specialite, et il genere un **rapport medical** avec numero de dossier destine au medecin (generaliste ou specialiste).
+
+---
+
+# SAHABOT Clinical — application web (hackathon)
+
+## Lancement (demo jury)
+
+```bash
+pip install -r requirements.txt
+python app.py            # http://127.0.0.1:5000
+```
+
+## Comptes de demonstration
+
+| Role    | Identifiant | Mot de passe | Remarques |
+|---------|-------------|--------------|-----------|
+| Patient | `amine`     | `demo1234`   | lie au Dr Amrani (DR-DEMO-001) |
+| Medecin | `dr.amrani` | `demo1234`   | essai gratuit 14 j, puis abonnement 250 MAD/mois (simule) |
+
+## Parcours jury (5 minutes)
+
+1. Accueil patient : 3 modes (appel vocal / messages vocaux / ecrit + Web Speech API cote navigateur).
+2. Chat darija : « راسي كيوجعني » → questions une par une → **niveau d'urgence VERT / ORANGE / ROUGE**.
+3. Protocole de crise : « بغيت نموت » → **ROUGE immediate**, numeros d'urgence + bouton rouge « aide maintenant », alerte instantanee chez le medecin lie.
+4. Check-in quotidien (humeur 1-5, sommeil, anxiete, note) + historique graphique.
+5. Rapport medecin (nom, n° dossier, resume, symptomes + duree, urgence, questions suggerees, tendance humeur, **« Pre-analyse IA — PAS un diagnostic »**) — export PDF via impression ; **consentement explicite avant partage**, le patient choisit le medecin.
+6. Dashboard medecin : patients tries par urgence (rouge d'abord), filtres, alertes, notes privees, RDV, stats, abonnement simule.
+
+## Fichiers cles de SAHABOT
+
+- `ai_engine.py` — moteur IA, sort un JSON structure : `detected_symptoms`, `urgency (GREEN/ORANGE/RED)`, `follow_up_question`, `language`, `summary`, `mental_flags`, `crisis`, `advice`.
+- `lexicon.py` — facade de reconnaissance (symptomes + sante mentale DSM-5) sur darija/ar/fr/arabizi.
+- `questions_bank.json` / `clinical_data.json` — questions de triage, patients/medecins de demo, tarifs, confidentialite (loi 09-08 / CNDP).
+- `app.py` (UI Flask) + `templates/` + `static/` — interface patient & medecin, RTL pour l'arabe, palette blanc / bleu ciel / rose, rouge reserve aux urgences.
+- `test.py` — tests d'acceptation du parcours complet (`python test.py`).
+
+## Numericos d'urgence verifies (Maroc)
+
+- **141** SAMU — **150** Protection civile — **19** Police secours — **177** Gendarmerie royale.
+> (Le prompt initial indiquait « Protection Civile 15 » ; la valeur verifiee est **150**.)
+
+## Confidentialite & securite (demo)
+
+- Consentement explicite du patient avant tout partage ; le medecin ne voit que ses patients lies.
+- Loi marocaine 09-08 (CNDP) citee sur la page confidentialite ; bouton de suppression des donnees.
+- Demo en memoire (pas de stockage persistant) ; en production : chiffrement au repos + TLS.
+
+---
+
+## Moteur IA (detaills)
 
 ## Ce que fait cette partie
 

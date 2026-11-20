@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>🩺 {{ T('Médecins près de vous','الأطباء القريبً منك','الأطباء القرب منك') }}</h1>
+  <form method="get" class="filter-form">
+    <input name="city" value="{{ city }}" placeholder="{{ T('Ville','المدينة','المدينة') }}">
+    <select name="specialty">
+      <option value="">{{ T('Toutes spécialités','جميع التخصصات','كل التخصصات') }}</option>
+      {% for s in ['generaliste','psychiatre','psychologue','cardiologie','neurologie'] %}
+      <option value="{{ s }}" {{ 'selected' if specialty==s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn small btn-sky" type="submit">{{ T('Chercher','قلّب','ابحث') }}</button>
+  </form>
+  {% if doctors %}
+    {% for d in doctors %}
+    <div class="doctor-row">
+      <div class="avatar">{{ d.full_name[:2] }}</div>
+      <div>
+        <b>{{ d.full_name }}</b> <span class="chip chip-sky">{{ d.specialty }}</span>
+        <small>{{ d.address }}, {{ d.city }} · {{ d.phone }}</small>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p>{{ T('Aucun médecin trouvé — essayez une autre ville.','ما تلقيناش طبيب — حاول مدينة أخرى.','لم يوجد طبيب — جرّب مدينة أخرى.') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

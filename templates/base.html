@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{ L }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAHABOT Clinical — Saha</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%2338bdf8'/><circle cx='35' cy='42' r='7' fill='white'/><circle cx='65' cy='42' r='7' fill='white'/><path d='M32 62 q18 16 36 0' stroke='white' stroke-width='6' fill='none' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">
+    <svg class="saha" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#38bdf8"/><circle cx="35" cy="42" r="7" fill="#fff"/><circle cx="65" cy="42" r="7" fill="#fff"/><path d="M32 62 q18 16 36 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="22" r="6" fill="#f472b6"/></svg>
+    <span class="brand-name">SAHABOT <em>Clinical</em></span>
+  </a>
+  <nav class="nav">
+    {% if user and session.get('role')=='patient' %}
+      <a href="{{ url_for('patient_home') }}">{{ T('Accueil','الرئيسية','الرئيسية') }}</a>
+      <a href="{{ url_for('checkin') }}">{{ T('Check-in','المتابعة اليومية','المتابعة اليومية') }}</a>
+      <a href="{{ url_for('patient_doctors') }}">{{ T('Médecins','الأطباء','الأطباء') }}</a>
+      <a href="{{ url_for('patient_report') }}">{{ T('Rapport','التقرير','التقرير') }}</a>
+    {% elif user and session.get('role')=='doctor' %}
+      <a href="{{ url_for('doctor_dash') }}">{{ T('Mes patients','المرضى ديالي','مرضاي') }}</a>
+      <a href="{{ url_for('doctor_subscribe') }}">{{ T('Abonnement','الاشتراك','الاشتراك') }}</a>
+    {% else %}
+      <a href="{{ url_for('pricing') }}">{{ T('Tarifs','الأثمنة','الأثمنة') }}</a>
+    {% endif %}
+    <a class="nav-emg" href="{{ url_for('emergencies') }}">{{ T('141 Urgences','141 المستعجل','141 المستعجل') }}</a>
+    <span class="lang-switch">
+      {% for code, lbl in [('fr','FR'),('darija','Darija'),('ar','ع') ] %}
+        <a class="{{ 'on' if L==code }}" href="{{ url_for('set_lang', code=code) }}">{{ lbl }}</a>
+      {% endfor %}
+    </span>
+    {% if user %}
+      <a href="{{ url_for('logout') }}">{{ T('Quitter','خروج','خروج') }}</a>
+    {% else %}
+      <a class="btn btn-pink small" href="{{ url_for('login') }}">{{ T('Connexion','دخول','دخول') }}</a>
+    {% endif %}
+  </nav>
+</header>
+
+<div class="disclaimer-banner" role="note">
+  ⚠️ {{ clinical.disclaimer[L] }}
+</div>
+
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <span>SAHABOT Clinical — {{ T('pré-triage bienveillant, jamais un diagnostic','مسبق الفرز، ماشي تشخيص','فرز مسبق، وليس تشخيصا') }}</span>
+  <span>{{ clinical.privacy.law }}</span>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
