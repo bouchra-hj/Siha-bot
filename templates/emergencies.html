@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card emergency-card">
+  <h1>🚨 {{ T('Numéros d\u2019urgence au Maroc','أرقام المستعجل فالمغرب','أرقام الطوارئ في المغرب') }}</h1>
+  <p class="lead">{{ T('Sauvegardez-les tout de suite.','سجلهم دابا.','احفظها الآن.') }}</p>
+  <div class="grid3">
+    {% for n in nums %}
+    <a class="emg-tile {% if n.number=='141' %}emg-main{% endif %}" href="tel:{{ n.number }}">
+      <b class="num">{{ n.number }}</b>
+      <span>{{ n.name_local }}</span>
+      <small>{{ n.name_fr }}</small>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="hint">{{ T('En cas de danger immédiat, allez au service d\u2019urgence le plus proche.','فخطر فوري، سير لأقرب المستعجل.','في خطرٍ فوري، توجه لأقرب طوارئ.') }}</p>
+  <a class="btn btn-red wide" href="tel:141">📞 {{ T('Appeler le SAMU 141','عيّط على SAMU 141','اتصل بـ SAMU 141') }}</a>
+</section>
+{% endblock %}

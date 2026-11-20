@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>🔒 {{ T('Confidentialité & données','الخصوصية والبيانات','الخصوصية والبيانات') }}</h1>
+  <p class="lead">{{ clinical.privacy.law }}</p>
+  <ul class="nice">
+    {% for p in clinical.privacy.points_fr %}<li>{{ p }}</li>{% endfor %}
+  </ul>
+  {% if session.get('role')=='patient' %}
+  <a class="btn btn-red" href="{{ url_for('delete_data') }}">{{ T('Supprimer mes données','مسح البيانات ديالي','حذف بياناتي') }}</a>
+  {% endif %}
+</section>
+{% endblock %}

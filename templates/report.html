@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions no-print">
+  <a class="btn small btn-ghost" href="{{ url_for('patient_home') }}">← {{ T('Retour','رجوع','رجوع') }}</a>
+  {% if report and not sent %}<button class="btn small btn-sky" onclick="window.print()">🖨️ {{ T('Exporter PDF','تصدير PDF','تصدير PDF') }}</button>{% endif %}
+</header>
+
+{% if no_data %}
+<section class="card">
+  <h1>{{ T('Pas encore de rapport','مازال ما كاينش تقرير','لا يوجد تقرير بعد') }}</h1>
+  <p>{{ T('Faites une conversation de triage avec Saha, puis revenez ici.','دور محادثة فرز مع سها، ومن بعد رجع لهنا.','أجرِ محادثة فرز مع سها، ثم عد إلى هنا.') }}</p>
+  <a class="btn btn-pink" href="{{ url_for('patient_chat', mode='text') }}">{{ T('Commencer','بدا','ابدأ') }}</a>
+</section>
+{% else %}
+
+<section class="report card" id="report">
+  <div class="report-head">
+    <div>
+      <span class="brand-mini">SAHABOT <em>Clinical</em></span>
+      <h1>{{ T('Rapport préliminaire','تقرير أولي','تقرير مبدئي') }}</h1>
+      <small>{{ T('N° dossier','رقم الدوسي','رقم الملف') }} : <b>{{ report.dossier_number }}</b> · {{ report.generated_at[:10] }}</small>
+    </div>
+    <span class="urgency-badge u-{{ triage.urgency|lower }}">{{ triage.urgency_ui or clinical.urgency_levels[triage.urgency]['fr'] }}</span>
+  </div>
+
+  <div class="report-grid">
+    <div>
+      <h3>{{ T('Patient','المريض(ة)','المريض') }}</h3>
+      <p>{{ report.patient.full_name }} · {{ report.patient.age or '—' }} ans · {{ report.patient.city or '—' }}</p>
+      <h3>{{ T('Langue / Mode','اللغة / الطريقة','اللغة / الطريقة') }}</h3>
+      <p>{{ report.interaction.language }} · {{ report.interaction.mode }}</p>
+      <h3>{{ T('Niveau d\u2019urgence','مستوى الاستعجال','مستوى الاستعجال') }}</h3>
+      <p><b class="txt-{{ triage.urgency|lower }}">{{ triage.urgency_fr }}</b></p>
+    </div>
+    <div>
+      <h3>{{ T('Résumé (propos du patient)','ملخص (كلام المريض)','ملخص (كلام المريض)') }}</h3>
+      <p class="pre">{{ report.ai_summary }}</p>
+    </div>
+  </div>
+
+  <h3>{{ T('Symptômes détectés','الأعراض المكتشفة','الأعراض المكتشفة') }}</h3>
+  <ul>
+    {% for s in report.symptoms_detected %}<li>{{ s.label_fr }} / {{ s.label_ar }}</li>
+    {% else %}<li>—</li>{% endfor %}
+  </ul>
+  {% if report.mental_health %}
+  <h3>{{ T('Écran santé mentale (DSM-5)','فحص الصحة النفسية (DSM-5)','فحص الصحة النفسية (DSM-5)') }}</h3>
+  <ul>
+    {% for m in report.mental_health %}<li>{{ m.label_fr }} {{ '(%s)'|format(m.dsm_code) if m.dsm_code }} — {{ T('orientation','التوجيه','التوجيه') }}: {{ m.referral or 'generaliste' }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <h3>{{ T('Conseils donnés par Saha','النصائح من سها','نصائح سها') }}</h3>
+  <ul>{% for a in report.advice_given %}<li>{{ a }}</li>
+  {% else %}<li>—</li>{% endfor %}</ul>
+
+  <div class="ai-label">🤖 {{ report.pre_analysis_label }}</div>
+
+  {% if sent %}
+  <div class="ok-box">✅ {{ T('Rapport partagé avec le médecin (avec votre accord). Le médecin vous contactera.','التقرير تشاف للطبيب (بموافقتك). الطبيب غادي يتصل بيك.','تمت مشاركة التقرير مع الطبيب بموافقتك. سيتم التواصل معك.') }}</div>
+  {% else %}
+  <form method="post" class="share-box">
+    <label class="consent">
+      <input type="checkbox" name="consent" value="yes" required>
+      {{ consent_text[L] }}
+    </label>
+    <label>{{ T('Envoyer à','أرسل لـ','أرسل إلى') }} :
+      <select name="doctor_id">
+        {% for d in ENGINE.doctors() if d.specialty in ['psychiatre','psychologue','generaliste'] %}
+        <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialty }} ({{ d.city }})</option>
+        {% endfor %}
+        <option value="{{ user.linked_doctor }}">{{ T('Mon médecin lié','الطبيب ديالي','طبيبي المعالج') }}</option>
+      </select>
+    </label>
+    <button class="btn btn-sky wide" type="submit">{{ T('J\u2019approuve et j\u2019envoie','قابل وصيفط','أوافق وأرسل') }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>🗑️ {{ T('Supprimer mes données','مسح البيانات ديالي','حذف بياناتي') }}</h1>
+  <p>{{ T('Cette action efface : conversations, check-ins et le rapport partagé avec le médecin. Irréversible.','هاد الفعلة كتمسح: الهضريات، المتابعة، والتقرير المشارك مع الطبيب. ما كترجعش.','تحذف هذه الخطوة: المحادثات، المتابعة والتقرير المشارك. نهائية.') }}</p>
+  <form method="post">
+    <button class="btn btn-red wide" type="submit">{{ T('OUI, tout supprimer','أيوا، امسح كلشي','نعم، احذف كل شيء') }}</button>
+  </form>
+  <a class="hint" href="{{ url_for('patient_home') }}">{{ T('Annuler','إلغاء','إلغاء') }}</a>
+</section>
+{% endblock %}

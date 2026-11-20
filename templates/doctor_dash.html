@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions">
+  <h1>{{ T('Mes patients','المرضى ديالي','مرضاي') }}</h1>
+  <form method="get" class="filter-form">
+    <select name="urgency" onchange="this.form.submit()">
+      <option value="">{{ T('Toutes urgences','مستويات كلشي','كل المستويات') }}</option>
+      <option value="RED" {{ 'selected' if filter=='RED' }}>🔴 {{ T('Urgent','مستعجل','مستعجل') }}</option>
+      <option value="ORANGE" {{ 'selected' if filter=='ORANGE' }}>🟠 {{ T('Sous 72h','قريب','قريب') }}</option>
+      <option value="GREEN" {{ 'selected' if filter=='GREEN' }}>🟢 {{ T('Routine','عادي','عادي') }}</option>
+    </select>
+  </form>
+</header>
+
+<section class="stats grid3">
+  <div class="card stat"><b>{{ counts.RED }}</b><small>🔴 {{ T('Rouges','أحمر','أحمر') }}</small></div>
+  <div class="card stat"><b>{{ counts.ORANGE }}</b><small>🟠 {{ T('Orange','برتقالي','برتقالي') }}</small></div>
+  <div class="card stat"><b>{{ counts.GREEN }}</b><small>🟢 {{ T('Vert','أخضر','أخضر') }}</small></div>
+  <div class="card stat"><b>{{ total }}</b><small>{{ T('Patients suivis','متابعين','متابعون') }}</small></div>
+  <div class="card stat"><b>{{ stats.avg_wait_days_after }}j</b><small>{{ T('attente (vs','الانتظار (قبل','انتظار (قبل') }} {{ stats.avg_wait_days_before }}j)</small></div>
+  <div class="card stat"><b>{{ stats.time_saved_per_consult_min }}min</b><small>{{ T('gagnées / consult','المكسب/صلات','المكتسب/الجلسة') }}</small></div>
+</section>
+
+{% if alerts %}
+<section class="card alerts">
+  <h2>🔔 {{ T('Alertes de suivi à distance','تنبيهات المتابعة','تنبيهات المتابعة') }}</h2>
+  {% for pid, name, a in alerts %}<div class="alert-row"><b>{{ name }}</b> — {{ a }}</div>{% endfor %}
+</section>
+{% endif %}
+
+<section class="plist">
+{% for p in patients %}
+  <a class="card patient-row" href="{{ url_for('doctor_patient', pid=p.id) }}">
+    <span class="urgency-badge u-{{ p.urgency|lower if not p.urgency.startswith('NEW') else 'orange' }}">{{ p.urgency }}</span>
+    <div class="p-info">
+      <b>{{ p.full_name }}</b> · {{ p.age }}{{ T('ans','عام','عام') if p.age else '' }} · {{ p.city }}
+      <small>{{ p.dossier_number }} · {{ p.detected_symptoms|join(', ') if p.detected_symptoms else '—' }}</small>
+      <small class="mh">{{ p.mental_flags|join(' · ') if p.mental_flags else '' }}</small>
+    </div>
+    <small class="p-wait">{{ T('attente:','انتظار:','انتظار:') }} {{ p.waiting_since_days }}j · {{ T('voir rapport →','شوف التقرير ←','عرض التقرير ←') }}</small>
+  </a>
+{% else %}
+  <p class="card">{{ T('Aucun patient.','مازال ما كاين مرضى.','لا يوجد مرضى.') }}</p>
+{% endfor %}
+</section>
+{% endblock %}
