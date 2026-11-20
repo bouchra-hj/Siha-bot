@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid2">
+  <div class="card">
+    <h2>💙 {{ T('Patients','المرضى','المرضى') }}</h2>
+    <p class="price">0 {{ T('MAD','درهم','درهم') }}</p>
+    <p class="lead">{{ T('La patientèle : 100% gratuit, pour toujours.','للمرضى: مجاني 100%، دايماً.','للمرضى: مجاني 100%، دائماً.') }}</p>
+    <ul>
+      <li>{{ T('Pré-triage en darija / العربية / français','فرز مسبق بالدارجة/العربية/الفرنسية','فرز مسبق بالدارجة/العربية/الفرنسية') }}</li>
+      <li>{{ T('Check-in quotidien et historique d\u2019humeur','متابعة يومية وتاريخ المزاج','متابعة يومية وسجل المزاج') }}</li>
+      <li>{{ T('Rapport vers le médecin avec votre accord','تقرير للطبيب بموافقتك','تقرير للطبيب بموافقتك') }}</li>
+    </ul>
+  </div>
+  <div class="card price-card">
+    <h2>🩺 {{ T('Médecins / cliniques','الأطباء / العيادات','الأطباء / العيادات') }}</h2>
+    <p class="price">{{ clinical.pricing.monthly_mad }} MAD<span>/{{ T('mois','شهر','شهر') }}</span></p>
+    <p class="chip chip-sky">{{ T('Essai gratuit','تجربة مجانية','تجربة مجانية') }} — {{ clinical.pricing.trial_days }} {{ T('jours','يوم','أيام') }}</p>
+    <ul>
+      <li>{{ T('Patients triés par urgence (rouge d\u2019abord)','مرضى مرتّبين بالاستعجال (الأحمر أولاً)','مرضى مرتبون بالاستعجال (الأحمر أولاً)') }}</li>
+      <li>{{ T('Suivi à distance + alertes de dégradation','متابعة عن بعد + تنبيهات التدهور','متابعة عن بُعد + تنبيهات التدهور') }}</li>
+      <li>{{ T('Rapports PRÊTS avant la consultation — temps consulté gagné','تقارير وجدة قبل العيادة — وقت الربح','تقارير جاهزة قبل العيادة — وقت مكتسب') }}</li>
+      <li>{{ T('Rappels de RDV anti no-show','تذكير المواعيد','تذكير بالمواعيد') }}</li>
+    </ul>
+    <p class="hint">{{ clinical.pricing.note_fr }}</p>
+    <a class="btn btn-pink wide" href="{{ url_for('login') }}">{{ T('Essayer (démo)','جرّب (عرض تجريبي)','جرّب (عرض)') }}</a>
+  </div>
+</section>
+{% endblock %}

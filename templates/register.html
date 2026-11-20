@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card auth">
+  <h1>{{ T('Créer un compte patient','صنع حساب مريض','إنشاء حساب مريض') }}</h1>
+  <p class="lead">{{ T('La patientèle : 100% gratuit, pour toujours.','للمرضى: مجاني 100%، دايما.','للمرضى: مجاني 100%، ودائماً.') }}</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="auth-form">
+    <input name="full_name" placeholder="{{ T('Nom complet','الاسم الكامل','الاسم الكامل') }}" required>
+    <input name="username" placeholder="{{ T('Nom d\u2019utilisateur','اسم المستعمل','اسم المستخدم') }}" required>
+    <input name="password" type="password" placeholder="{{ T('Mot de passe (6+ caractères)','كلمة السر (6+ حروف)','كلمة السر (6+ أحرف)') }}" required>
+    <div class="row2">
+      <input name="age" type="number" min="1" max="120" placeholder="{{ T('Âge','العمر','العمر') }}">
+      <select name="sex"><option value="M">{{ T('Homme','راجل','ذكر') }}</option><option value="F">{{ T('Femme','مرا','أنثى') }}</option></select>
+    </div>
+    <select name="city" required>
+      {% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+    <select name="language">
+      <option value="darija">Darija (الدارجة)</option>
+      <option value="ar">العربية</option>
+      <option value="fr">Français</option>
+    </select>
+    <button class="btn btn-pink wide" type="submit">{{ T('Créer mon compte','صنع الحساب ديالي','أنشئ حسابي') }}</button>
+  </form>
+</section>
+{% endblock %}

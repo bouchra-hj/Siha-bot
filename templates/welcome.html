@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card welcome">
+  <svg class="saha-lg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><circle cx="35" cy="42" r="7" fill="#0284c7"/><circle cx="65" cy="42" r="7" fill="#0284c7"/><path d="M30 60 q20 18 40 0" stroke="#f472b6" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="5" fill="#f472b6"/></svg>
+  <h1>{{ T('Salam,','سلام,','مرحباً،') }} {{ user.full_name }} 👋</h1>
+  <p class="lead">{{ T('Kifach bghiti t-hder m3aya lyoum?','كيفاش بغيتي تهضرو معايا اليوم؟','كيف تريد التواصل معي اليوم؟') }}</p>
+  <div class="modes">
+    <a class="mode-tile" href="{{ url_for('patient_chat', mode='call') }}"><span class="ico">📞</span><b>{{ T('Appel vocal','مكالمة صوتية','مكالمة صوتية') }}</b><small>{{ T('Saha répond à voix haute','سها كتجاوب بصوتها','سها تجيب بصوتها') }}</small></a>
+    <a class="mode-tile" href="{{ url_for('patient_chat', mode='audio_messages') }}"><span class="ico">🎙️</span><b>{{ T('Messages vocaux','رسائل صوتية','رسائل صوتية') }}</b><small>{{ T('Va-et-vient de voix','صوتين وصوت جواب','أصوات ذهاباً وإياباً') }}</small></a>
+    <a class="mode-tile" href="{{ url_for('patient_chat', mode='text') }}"><span class="ico">✍️</span><b>{{ T('Écrire','الكتابة','الكتابة') }}</b><small>{{ T('اكتب اللي كتحس به','اكتب اللي كتحس به','اكتب ما تشعر به') }}</small></a>
+  </div>
+  <div class="mini-links">
+    <a href="{{ url_for('checkin') }}">📅 {{ T('Check-in quotidien','المتابعة اليومية','المتابعة اليومية') }}</a>
+    · <a href="{{ url_for('emergencies') }}">🚨 {{ T('Urgences','المستعجل','المستعجل') }}</a>
+    · <a href="{{ url_for('patient_doctors') }}">🩺 {{ T('Médecins de ma ville','أطباء المدينة ديالي','أطباء مدينتي') }}</a>
+  </div>
+</section>
+{% endblock %}

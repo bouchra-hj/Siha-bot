@@ -1,0 +1,412 @@
+{
+  "_note": "SAHABOT Clinical — donnees cliniques et demonstration (hackathon). Comptes demo: patient amine/demo1234, docteur dr.amrani/demo1234.",
+  "brand": {
+    "name": "SAHABOT Clinical",
+    "bot": "Saha"
+  },
+  "emergency_numbers": [
+    {
+      "name_fr": "SAMU (ambulance)",
+      "name_local": "المستعجلات / SAMU",
+      "number": "141"
+    },
+    {
+      "name_fr": "Protection civile",
+      "name_local": "الوقاية المدنية",
+      "number": "150"
+    },
+    {
+      "name_fr": "Police secours",
+      "name_local": "الشرطة",
+      "number": "19"
+    },
+    {
+      "name_fr": "Gendarmerie royale",
+      "name_local": "الدرك الملكي",
+      "number": "177"
+    }
+  ],
+  "urgency_levels": {
+    "GREEN": {
+      "fr": "Routine — consultation normale",
+      "local": "عادي — راندفو عادي"
+    },
+    "ORANGE": {
+      "fr": "Bientot — rendez-vous sous 72h",
+      "local": "مهم — راندفو قريب"
+    },
+    "RED": {
+      "fr": "URGENT — prise en charge immediate",
+      "local": "مستعجل — تدخل فوري"
+    }
+  },
+  "pricing": {
+    "patient": "gratuit_100",
+    "trial_days": 14,
+    "monthly_mad": 250,
+    "currency": "MAD",
+    "note_fr": "Paiement simule pour la demo — aucun encaissement reel."
+  },
+  "privacy": {
+    "law": "Loi marocaine 09-08 (protection des donnees personnelles, CNDP)",
+    "points_fr": [
+      "Stockage chiffre en production (demo: donnees en memoire, suppression disponible).",
+      "Le patient donne son consentement explicite avant tout partage avec un medecin.",
+      "Le patient choisit le medecin qui voit ses donnees.",
+      "Un medecin ne voit que ses patients lies.",
+      "Bouton de suppression definitive des donnees disponible a tout moment."
+    ]
+  },
+  "disclaimer": {
+    "darija": "SAHABOT ماشي تشخيص طبي. فالمستعجل عيّط على 141.",
+    "ar": "SAHABOT لا يقدم تشخيصا طبيا. في حالة الطوارئ اتصل بـ 141.",
+    "fr": "SAHABOT ne fournit pas de diagnostic medical. En cas d'urgence, appelez le 141."
+  },
+  "consent": {
+    "darija": "كنعطي موافقتي باش SAHABOT يشارك التقرير ديالي مع الطبيب اللي نختار. قدر نتراجع أو نمسي الداتا ديالي فأي وقت.",
+    "ar": "أعطي موافقتي على مشاركة تقريري مع الطبيب الذي أختار. يمكنني التراجع أو حذف بياناتي في أي وقت.",
+    "fr": "Je consens au partage de mon rapport avec le medecin que je choisis. Je peux retirer mon accord ou supprimer mes donnees a tout moment."
+  },
+  "users": {
+    "patients": [
+      {
+        "id": "P-DEMO-001",
+        "username": "amine",
+        "password_hash": "1e5d99a54cffeb004a046f1f2061b2dab54eaee351613727d551b0e71cad1b50",
+        "full_name": "Amine Berrada",
+        "city": "Casablanca",
+        "age": "29",
+        "sex": "M",
+        "language": "darija",
+        "dossier_number": "DOS-20261118-A1B2C3",
+        "linked_doctor": "DR-DEMO-001"
+      }
+    ],
+    "doctors": [
+      {
+        "id": "DR-DEMO-001",
+        "username": "dr.amrani",
+        "password_hash": "1e5d99a54cffeb004a046f1f2061b2dab54eaee351613727d551b0e71cad1b50",
+        "full_name": "Dr. Nadia Amrani",
+        "specialty": "psychiatre",
+        "city": "Casablanca",
+        "subscription": {
+          "status": "trial",
+          "days_left": 14
+        }
+      }
+    ]
+  },
+  "demo_patients": [
+    {
+      "id": "P-101",
+      "full_name": "Salma Kabbaj",
+      "city": "Casablanca",
+      "age": "24",
+      "sex": "F",
+      "language": "darija",
+      "dossier_number": "DOS-20261119-K4M5N6",
+      "linked_doctor": "DR-DEMO-001",
+      "urgency": "RED",
+      "detected_symptoms": [
+        "Depression (F32/F33)"
+      ],
+      "mental_flags": [
+        "Crise psychique — priorite",
+        "Depression (F32/F33)"
+      ],
+      "waiting_since_days": 1,
+      "report_summary": "Salma, 24 ans, a exprime des idees suicidaires dans un message hier. Crise psychique en priorite absolue.",
+      "doctor_questions": [
+        "Idees suicidaires actuelles ?",
+        "Acces a des moyens dangereux ?",
+        "Presente-t-elle un soutien familial ?"
+      ],
+      "mood_history": [
+        3,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      "anxiety_history": [
+        4,
+        4,
+        5,
+        5,
+        4,
+        5,
+        5
+      ],
+      "consent_given": true,
+      "alerts": [
+        "Baisse d'humeur 4 jours consecutifs",
+        "Drapeau rouge — idees suicidaires"
+      ],
+      "appointment": {
+        "status": "need_slot_today",
+        "suggested": "AUJOURD'HUI / demain matin"
+      },
+      "notes": []
+    },
+    {
+      "id": "P-102",
+      "full_name": "Youssef Amrani",
+      "city": "Rabat",
+      "age": "37",
+      "sex": "M",
+      "language": "ar",
+      "dossier_number": "DOS-20261118-P7Q8R9",
+      "linked_doctor": "DR-DEMO-001",
+      "urgency": "ORANGE",
+      "detected_symptoms": [
+        "Trouble anxieux (F41.1)"
+      ],
+      "mental_flags": [
+        "Anxiete generalisee (F41.1)"
+      ],
+      "waiting_since_days": 4,
+      "report_summary": "Craintes sans raison, tensions quotidiennes et sommeil degrade depuis 2 mois.",
+      "doctor_questions": [
+        "Frequence des crises d'angoisse ?",
+        "Consommation de cafeine/tabac ?",
+        "Retentissement professionnel ?"
+      ],
+      "mood_history": [
+        3,
+        3,
+        2,
+        3,
+        2,
+        2,
+        3
+      ],
+      "anxiety_history": [
+        3,
+        4,
+        3,
+        4,
+        4,
+        3,
+        4
+      ],
+      "consent_given": true,
+      "alerts": [
+        "Anxiete en hausse cette semaine"
+      ],
+      "appointment": {
+        "status": "need_slot_72h",
+        "suggested": "Rendez-vous propose : dans 48h"
+      },
+      "notes": []
+    },
+    {
+      "id": "P-103",
+      "full_name": "Hafsa El Moutawakil",
+      "city": "Fes",
+      "age": "19",
+      "sex": "F",
+      "language": "fr",
+      "dossier_number": "DOS-20261117-F8G9H0",
+      "linked_doctor": "DR-DEMO-001",
+      "urgency": "ORANGE",
+      "detected_symptoms": [
+        "Phobie sociale (F40.1)"
+      ],
+      "mental_flags": [
+        "Phobie sociale (F40.1)"
+      ],
+      "waiting_since_days": 6,
+      "report_summary": "Evite les interactions sociales ; a reporte 2 examens par peur de parler en public.",
+      "doctor_questions": [
+        "Vie universitaire : interrompu ?",
+        "Paniques en groupe ?",
+        "Soutien des proches ?"
+      ],
+      "mood_history": [
+        3,
+        3,
+        3,
+        2,
+        3,
+        2,
+        3
+      ],
+      "anxiety_history": [
+        3,
+        3,
+        4,
+        3,
+        4,
+        3,
+        3
+      ],
+      "consent_given": true,
+      "alerts": [],
+      "appointment": {
+        "status": "suggested",
+        "suggested": "Jeudi 14h"
+      },
+      "notes": [
+        "Bon engagement dans le suivi a distance."
+      ]
+    },
+    {
+      "id": "P-104",
+      "full_name": "Mehdi Chafik",
+      "city": "Marrakech",
+      "age": "45",
+      "sex": "M",
+      "language": "fr",
+      "dossier_number": "DOS-20261115-L1M2N3",
+      "linked_doctor": "DR-DEMO-001",
+      "urgency": "GREEN",
+      "detected_symptoms": [
+        "Insomnie (F51.0)"
+      ],
+      "mental_flags": [
+        "Insomnie (F51.0)"
+      ],
+      "waiting_since_days": 9,
+      "report_summary": "Difficultes de sommeil recurrentes ; suivi a distance, vigilance hygienne du sommeil.",
+      "doctor_questions": [
+        "Efficacite du rituel du soir ?",
+        "Ecrans tardifs ?",
+        "Symptomes d'apnee ?"
+      ],
+      "mood_history": [
+        4,
+        4,
+        3,
+        4,
+        4,
+        4,
+        3
+      ],
+      "anxiety_history": [
+        2,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "consent_given": true,
+      "alerts": [],
+      "appointment": {
+        "status": "stable_remote",
+        "suggested": "Rappel dans 14 jours si stable"
+      },
+      "notes": [
+        "Check-ins quotidiens assidus."
+      ]
+    },
+    {
+      "id": "P-105",
+      "full_name": "Rkia Ouassini",
+      "city": "Casablanca",
+      "age": "52",
+      "sex": "F",
+      "language": "darija",
+      "dossier_number": "DOS-20261116-T4U5V6",
+      "linked_doctor": "DR-DEMO-001",
+      "urgency": "GREEN",
+      "detected_symptoms": [
+        "Douleur lombaire chronique"
+      ],
+      "mental_flags": [],
+      "waiting_since_days": 12,
+      "report_summary": "Douleurs physiques chroniques ; ecran sante mentale negatif. Vie quotidienne stable.",
+      "doctor_questions": [
+        "Evolution de la douleur ?",
+        "Reprise d'activite physique ?"
+      ],
+      "mood_history": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "anxiety_history": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "consent_given": true,
+      "alerts": [],
+      "appointment": {
+        "status": "stable_remote",
+        "suggested": "Rappel dans 30 jours"
+      },
+      "notes": []
+    },
+    {
+      "id": "P-106",
+      "full_name": "Anas Bennis",
+      "city": "Agadir",
+      "age": "31",
+      "sex": "M",
+      "language": "fr",
+      "dossier_number": "DOS-20261119-X7Y8Z9",
+      "linked_doctor": "DR-DEMO-001",
+      "urgency": "NEW_ORANGE",
+      "detected_symptoms": [
+        "TOC (F42)"
+      ],
+      "mental_flags": [
+        "TOC (F42)"
+      ],
+      "waiting_since_days": 2,
+      "report_summary": "Nouveau cas en attente de consentement : lavages repetitifs, retentissement professionnel.",
+      "doctor_questions": [
+        "Heures passees aux lavages ?",
+        "Anxiete si interrompu ?"
+      ],
+      "mood_history": [
+        3,
+        2,
+        3,
+        2,
+        3,
+        2,
+        3
+      ],
+      "anxiety_history": [
+        4,
+        3,
+        4,
+        3,
+        4,
+        3,
+        4
+      ],
+      "consent_given": false,
+      "alerts": [
+        "Nouveau rapport en attente de consentement"
+      ],
+      "appointment": {
+        "status": "need_slot_72h",
+        "suggested": "Rapprocher si consentement accordé"
+      },
+      "notes": []
+    }
+  ],
+  "clinic_stats": {
+    "patients_total": 128,
+    "no_show_before_percent": 18,
+    "no_show_after_percent": 7,
+    "avg_wait_days_before": 24,
+    "avg_wait_days_after": 9,
+    "time_saved_per_consult_min": 12
+  }
+}

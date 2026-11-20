@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions no-print">
+  <a class="btn small btn-ghost" href="{{ url_for('doctor_dash') }}">← {{ T('Retour','رجوع','رجوع') }}</a>
+  <button class="btn small btn-sky" onclick="window.print()">🖨️ {{ T('Exporter PDF','تصدير PDF','تصدير PDF') }}</button>
+</header>
+
+<section class="report card">
+  <div class="report-head">
+    <div>
+      <span class="brand-mini">SAHABOT <em>Clinical</em></span>
+      <h1>{{ p.full_name }}</h1>
+      <small>{{ p.age }} {{ T('ans','عام','عام') }} · {{ p.city }} · {{ p.dossier_number }} · {{ T('langue','اللغة','اللغة') }}: {{ p.language }}</small>
+    </div>
+    <span class="urgency-badge u-{{ p.urgency|lower if not p.urgency.startswith('NEW') else 'orange' }}">{{ p.urgency }}</span>
+  </div>
+
+  {% if p.alerts %}
+  <div class="alerts card-inset"><b>🔔 {{ T('Alertes','تنبيهات','تنبيهات') }} :</b>
+    {% for a in p.alerts %}<div>· {{ a }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="report-grid">
+    <div>
+      <h3>{{ T('Symptômes détectés (IA)','الأعراض المكتشفة (IA)','الأعراض المكتشفة (IA)') }}</h3>
+      <ul>{% for s in p.detected_symptoms or [] %}<li>{{ s }}</li>
+      {% else %}<li>—</li>{% endfor %}</ul>
+      {% if p.mental_flags %}
+      <h3>{{ T('Signaux santé mentale (DSM-5)','مؤشرات الصحة النفسية (DSM-5)','مؤشرات الصحة النفسية (DSM-5)') }}</h3>
+      <ul class="mh-flags">{% for m in p.mental_flags %}<li>🧠 {{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+      <h3>{{ T('Questions suggérées pour la consultation','أسئلة مقترحة للعيادة','أسئلة مقترحة') }}</h3>
+      <ul>{% for q in p.doctor_questions %}<li>{{ q }}</li>{% endfor %}</ul>
+      <h3>{{ T('RDV','موعد','موعد') }}</h3>
+      <p><b>{{ p.appointment.suggested }}</b> <small>({{ p.appointment.status }})</small></p>
+      <form method="post" action="{{ url_for('doctor_appointment', pid=p.id) }}" class="inline-form">
+        <input name="when" placeholder="{{ T('ex: Demain 10h','مثال: غدا 10h','مثال: غداً 10h') }}" required>
+        <button class="btn small btn-sky" type="submit">{{ T('Planifier','حدد','حدد') }}</button>
+      </form>
+    </div>
+    <div>
+      <h3>{{ T('Tendance humeur / anxiété (check-ins)','تطور المزاج/القلق (المتابعة)','تطور المزاج/القلق') }}</h3>
+      {% if p.mood_history %}
+      <div class="bars tall">
+        {% for m in p.mood_history %}<div class="bar-col"><div class="bar" style="height: {{ (m/5*100)|round|int }}%" data-mood="{{ m }}"></div><small>M</small></div>{% endfor %}
+      </div>
+      {% else %}<p>{{ T('Pas de check-in.','مازال ماكاينش متابعة.','لا توجد متابعة.') }}</p>{% endif %}
+    </div>
+  </div>
+
+  {% if p.report_markdown %}
+  <h3>{{ T('Rapport partagé par le patient (avec son accord)','التقرير المشارك من المريض (بموافقته)','التقرير المشارك من المريض') }}</h3>
+  <div class="md-view">{{ p.report_markdown|md_mini|safe }}</div>
+  {% endif %}
+
+  <h3>📝 {{ T('Notes privées du médecin','ملاحظات الطبيب الخاصة','ملاحظات الطبيب الخاصة') }}</h3>
+  <ul class="notes">{% for n in p.notes %}<li>{{ n }}</li>
+  {% else %}<li>—</li>{% endfor %}</ul>
+  <form method="post" action="{{ url_for('doctor_note', pid=p.id) }}" class="inline-form">
+    <input name="note" placeholder="{{ T('Ajouter une note privée...','زيد ملاحظة خاصة...','أضف ملاحظة خاصة...') }}" required>
+    <button class="btn small btn-sky" type="submit">{{ T('Ajouter','زيد','أضف') }}</button>
+  </form>
+
+  <div class="ai-label">🤖 {{ T('Pré-analyse IA — PAS un diagnostic médical. Dans l\u2019urgence : 141.','تحليل مبدئي IA — ماشي تشخيص. فالمستعجل: 141.','تحليل مبدئي — ليس تشخيصاً. للطوارئ: 141.') }}</div>
+</section>
+{% endblock %}

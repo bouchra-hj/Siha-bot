@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>{{ T('Abonnement cabinet','اشتراك العيادة','اشتراك العيادة') }}</h1>
+  <p class="price">{{ clinical.pricing.monthly_mad }} MAD / {{ T('mois','شهر','شهر') }}</p>
+  <p>{{ T('Essai gratuit de 14 jours, puis','تجربة مجانية 14 يوم، من بعد','تجربة مجانية 14 يوماً، ثم') }} {{ clinical.pricing.monthly_mad }} MAD/mois.</p>
+  <form method="post">
+    <button class="btn btn-pink wide" type="submit">{{ T('Activer l\u2019abonnement (simulation)','نشّط الاشتراك (محاكاة)','فعّل الاشتراك (محاكاة)') }}</button>
+  </form>
+</section>
+{% endblock %}

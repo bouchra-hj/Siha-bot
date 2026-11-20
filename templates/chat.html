@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="chat-wrap card">
+  <div class="chat-head">
+    <svg class="saha-sm" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#38bdf8"/><circle cx="35" cy="42" r="7" fill="#fff"/><circle cx="65" cy="42" r="7" fill="#fff"/><path d="M32 62 q18 16 36 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+    <div>
+      <b>Saha</b>
+      <small id="mode-label" data-mode="{{ mode }}"></small>
+    </div>
+    <a class="btn small btn-ghost" href="{{ url_for('patient_report') }}">{{ T('Mon rapport','التقرير ديالي','تقريري') }} →</a>
+  </div>
+
+  <div id="chat" class="chat-log" aria-live="polite"></div>
+
+  <div id="mode-chooser" class="mode-chooser" style="display:none">
+    <span id="mode-q">{{ T('Réponse par texte ou audio ?','نجاوبك بالكتابة ولا بالصوت؟','أجيب بنص أم بالصوت؟') }}</span>
+    <button class="btn small btn-sky" id="choose-text">{{ T('Texte','نص','نص') }}</button>
+    <button class="btn small btn-pink" id="choose-audio">🔊 {{ T('Audio','صوت','صوت') }}</button>
+  </div>
+
+  <form id="chat-form" class="chat-form" autocomplete="off">
+    <button type="button" id="mic" class="mic" title="{{ T('Parler','هضر','تكلم') }}"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z" fill="#fff"/></svg></button>
+    <input id="text" name="text" type="text" placeholder="{{ T('Ktb 3lach kan-hes...','اكتب اللي كتحس به...','اكتب ما تشعر به...') }}">
+    <button class="btn btn-sky" type="submit">{{ T('Envoyer','صيفط','أرسل') }}</button>
+  </form>
+  <p class="voice-hint" id="voice-hint"></p>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.SAHABOT_LANG = "{{ L }}"; window.SAHABOT_MODE = "{{ mode }}";</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

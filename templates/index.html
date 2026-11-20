@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero card">
+  <div class="hero-text">
+    <h1>{{ T('Parlez à <b>Saha</b>. Elle écoute, en darija.','هضر مع <b>سها</b>. كتسمع فيك، بالدارجة.','تحدث مع <b>سها</b>. تسمع إليك، بالدارجة.')|safe }}</h1>
+    <p class="lead">{{ T('La santé mentale au Maroc, sans peur et sans jugement. Pré-triage gratuit, suivi à distance, et un pont direct vers votre médecin.','الصحة النفسية فالمغرب، من غير خوف ولامحاسبة. الفرز المسبق مجاني، المتابعة عن بعد، وجسر مباشر مع الطبيب.','الصحة النفسية في المغرب، بدون خوف ولا لام. فرز مسبق مجاني، متابعة عن بُعد، وجسر مباشر مع الطبيب.') }}</p>
+    <div class="hero-cta">
+      <a class="btn btn-pink" href="{{ url_for('login') }}">{{ T('Je suis patient — gratuit 100%','أنا مريض — مجاني 100%','أنا مريض — مجاني 100%') }}</a>
+      <a class="btn btn-sky" href="{{ url_for('login') }}">{{ T('Je suis médecin / clinique','أنا طبيب / عيادة','أنا طبيب / عيادة') }}</a>
+    </div>
+    <div class="demo-box">
+      <b>{{ T('Comptes de démonstration (jury)','حسابات التجربة (للجنة)','حسابات العرض (للجنة)') }}:</b>
+      <code>amine / demo1234</code> · <code>dr.amrani / demo1234</code>
+    </div>
+  </div>
+  <svg class="hero-saha" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><circle cx="35" cy="42" r="7" fill="#0284c7"/><circle cx="65" cy="42" r="7" fill="#0284c7"/><path d="M30 60 q20 18 40 0" stroke="#f472b6" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="5" fill="#f472b6"/></svg>
+</section>
+
+<section class="grid3">
+  <div class="card mode-card"><div class="ico">📞</div><h3>{{ T('Appel vocal','مكالمة صوتية','مكالمة صوتية') }}</h3><p>{{ T('Discutez comme avec un humain, Saha répond à voix haute.','هدّر كيف مع إنسان، سها كتجاوب بصوت عالي.','تحدث كأنك مع إنسان، سها تجيب بصوت عالٍ.') }}</p></div>
+  <div class="card mode-card"><div class="ico">🎙️</div><h3>{{ T('Messages vocaux','رسائل صوتية','رسائل صوتية') }}</h3><p>{{ T('Envoyez vos voix et recevez une réponse vocale.','صيفط الصوتك وتوصل بجواب صوتي.','أرسل صوتك واستقبل جواباً صوتياً.') }}</p></div>
+  <div class="card mode-card"><div class="ico">✍️</div><h3>{{ T('Écriture','الكتابة','الكتابة') }}</h3><p>{{ T('Écrivez en darija, arabe ou français — mélanges compris.','اكتب بالدارجة، العربية أو الفرنسية — حتى مخلوطة.','اكتب بالدارجة أو العربية أو الفرنسية — حتى المخلوطة.') }}</p></div>
+</section>
+
+<section class="card strip">
+  <h2>{{ T('Comment ça marche','كيفاش خدامة','كيف تعمل') }}</h2>
+  <ol class="steps">
+    <li>{{ T('Racontez ce que vous ressentez','قول اللي كتحس بيه','قل ما تشعر به') }}</li>
+    <li>{{ T('Saha pose ses questions, une à une','سها كتسول أسئلة، وحدة بوحدة','سها تسأل، سؤالاً تلو الآخر') }}</li>
+    <li>{{ T('Niveau d\u2019urgence : vert / orange / rouge','مستوى الاستعجال: أخضر / برتقالي / أحمر','مستوى الاستعجال: أخضر / برتقالي / أحمر') }}</li>
+    <li>{{ T('Rapport envoyé au médecin avec votre accord','التقرير يتشاف للطبيب بموافقتك','يُرسل التقرير للطبيب بموافقتك') }}</li>
+  </ol>
+</section>
+{% endblock %}

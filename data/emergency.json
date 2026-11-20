@@ -2,7 +2,11 @@
   "country": "Maroc",
   "numbers": [
     {
-      "name_fr": "Protection civile / SAMU (ambulance)",
+      "name_fr": "SAMU (ambulance)",
+      "number": "141"
+    },
+    {
+      "name_fr": "Protection civile",
       "number": "150"
     },
     {
@@ -15,8 +19,9 @@
     }
   ],
   "emergency_trigger_expressions": {
-    "darija": "هادي حالة مستعجلة. دغيا عيّط على المستعجلين مثلا افتخ客服 луч جمهور",
-    "fr": "Situation d'urgence : appelez immedialement"
+    "darija": "هادي حالة مستعجلة. دغيا عيّط على المستعجليين.",
+    "ar": "هذه حالة طارئة. اتصل فورا بالطوارئ.",
+    "fr": "Situation d'urgence : appelez immediatement"
   },
   "emergency_header": {
     "darija": "هادي حالة مستعجلة. دغيا عيّط على المستعجلين",
