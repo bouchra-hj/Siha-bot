@@ -1,0 +1,14 @@
+# Depot GitHub : https://github.com/bouchra-hj/Siha-bot
+services:
+  - type: web
+    name: sahabot-clinical
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    # gunicorn + wsgi.py : contourne le conflit de nom entre le package moteur `app/`
+    # et le fichier UI `app.py` (voir wsgi.py).
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
