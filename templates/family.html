@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions">
+  <a class="btn small btn-ghost" href="{{ url_for('patient_home') }}">← {{ T('Retour','رجوع','رجوع') }}</a>
+  <h1>👨‍👩‍👧 {{ T('Mode famille','الوضع العائلي','وضع العائلة') }}</h1>
+</header>
+<p class="lead"><small>{{ T('Choisis une personne de confiance : les proches soutiennent mieux quand ils savent comment. Aucune donnee intime n est envoyee a ta famille sans toi.','ختار شخص قريب: العائلة كتساند أحسن ملي كتعرف كيفاش. حتى مالومتش تكشف عندك ما شي حاجة تتصيفط لالعائلة تبعك بلا مقابل موافقتك.','اختر شخصا موثوقا: العائلة تساند أفضل عندما تعرف كيف. لا تُرسل أي بيانات خاصة بدون موافقتك.') }}</small></p>
+
+<section class="card">
+  <h3>{{ T('Personnes de confiance','ناس عندهم الثقة','أشخاص موثوقون') }}</h3>
+  {% for f in family %}
+  <div class="card-inset row-between">
+    <span>👤 <b>{{ f.name }}</b> · {{ f.phone }}</span>
+    <form method="post" class="inline-form">
+      <input type="hidden" name="action" value="del"><input type="hidden" name="i" value="{{ loop.index0 }}">
+      <button class="btn small btn-ghost" type="submit">✕</button>
+    </form>
+  </div>
+  {% else %}
+  <p>{{ T('Pas encore de personne ajoute.','مازال ما زدتي حتى واحد.','لم تُضف أحد بعد.') }}</p>
+  {% endfor %}
+  <form method="post" class="stack" style="max-width:380px">
+    <input name="name" placeholder="{{ T('Nom (ex: khiti Salma)','الاسم (مثلا: خيتي سلمى)','الاسم') }}" required>
+    <input name="phone" placeholder="{{ T('Telephone','التيليفون','الهاتف') }}">
+    <button class="btn btn-sky" type="submit">➕ {{ T('Ajouter','زيد','أضف') }}</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3>💡 {{ T('Comment ta famille peut aider','كيفاش العائلة تقدر تساند','كيف تساند العائلة') }}</h3>
+  <ul>
+    <li>{{ T('Ecouter sans juger : « je suis la » fait plus que 100 conseils.','سمع بلا حكم: "أنا هنا" كتساوى أكثر من 100 نصيحة.','استمع دون حكم: «أنا هنا» تعني أكثر من مئة نصيحة.') }}</li>
+    <li>{{ T('Pose des questions ouvertes : « kifech dazti nhar ? »','سولي أسئلة مفتوحة: "كيفش دازتي النهار؟"','اطرح أسئلة مفتوحة: «كيف كان يومك؟»') }}</li>
+    <li>{{ T('Respecte le rythme : pas de reproches, la maladie n est pas un manque de foi ou de volonte.','احترم الإيقاع: بلا reproche، المرض ماشي نقص فالإيمان ولان الإرادة.','احترم الإيقاع: دون لوم، المرض ليس نقصًا في الإيمان أو الإرادة.') }}</li>
+    <li>{{ T('Propose la marche, le the, le silence ensemble — ca suffit.','اقترح التمشية، الاتاي، الصمت فبلاصة وحيدة — هادشي كافي.','اقترح المشي والشاي والصمت معًا — يكفي.') }}</li>
+  </ul>
+  <a class="btn btn-pink" href="{{ url_for('safety_plan') }}">🛡 {{ T('Completer avec le plan de securite','زيد بخطة الأمان','أضف إلى خطة الأمان') }}</a>
+</section>
+{% endblock %}

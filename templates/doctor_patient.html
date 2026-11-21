@@ -128,6 +128,66 @@
     </form>
   </details>
 
+  <h3>🎙️ {{ T('Compte rendu de la séance (enregistrer la voix)','تسجيل ملخص الجلسة (بصوتك)','تسجيل ملخص الجلسة (بصوتك)') }}</h3>
+  <div class="no-print">
+    <textarea id="consultText" rows="3" class="consult-text" placeholder="{{ T('Parle ou tape : ce qui a ete dit, les objets decides...','هدر ولا كتب: شنو تفاد، شنو المقترح...','توثّق أو اكتب: ما دار، ما قُрел') }}"></textarea>
+    <div class="inline-form" style="margin-top:6px">
+      <button class="btn small btn-sky" id="btnDict" type="button">🎤 {{ T('Dicter','سجل بصوتك','إملاء') }}</button>
+      <form method="post" action="{{ url_for('doctor_consult_note', pid=p.id) }}" class="inline-form">
+        <input type="hidden" name="text" id="consultTextBack">
+        <button class="btn small btn-sky" type="submit" onclick="document.getElementById('consultTextBack').value=document.getElementById('consultText').value">💾 {{ T('Enregistrer le compte rendu','تسجل الملخص','حفظ التقرير') }}</button>
+      </form>
+    </div>
+  </div>
+  {% if p.consult_notes %}
+  <ul class="notes">{% for cn in p.consult_notes[-6:] %}<li><small>[{{ cn.at }}]</small> {{ cn.text }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <details class="no-print" style="margin:10px 0">
+    <summary>🤝 {{ T('Orientation vers un confrere / Collaboration (accord du patient)','توجيه لزميل أو تعاون (بموافقة المريض)','تحويل إلى زميل (بموافقة المريض)') }}</summary>
+    <div class="collab-row row-between">
+      <form method="post" action="{{ url_for('doctor_refer', pid=p.id) }}" class="stack" style="flex:1">
+        <b>→ {{ T('Orienter vers un confrere','وجهو لزميل','إحالة إلى زميل') }}</b>
+        <select name="doctor_id" required>
+          {% for d in ENGINE.doctors() if d.id != user['id'] and d.get('registered') %}
+          <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialty }} ({{ d.city }})</option>
+          {% endfor %}
+        </select>
+        <input name="reason" placeholder="{{ T('Raison (ex: suivi psy indique)','السبب (مثلا: متابعة نفسية)','السبب') }}">
+        <label><input type="checkbox" name="consent" value="yes" required> ✓ {{ T("Le patient est informe (d'accord)",'المريض تشكون وموافق','المريض مطلع وموافق') }}</label>
+        <button class="btn small btn-sky" type="submit">✉️ {{ T('Envoyer l orientation','صيفط التوجيه','إرسال الإحالة') }}</button>
+      </form>
+      <form method="post" action="{{ url_for('doctor_collab', pid=p.id) }}" class="stack" style="flex:1">
+        <b>⇄ {{ T('Partager le dossier (collaboration)','قسم الملف (تعاون)','مشاركة الملف') }}</b>
+        <select name="doctor_id" required>
+          {% for d in ENGINE.doctors() if d.id != user['id'] and d.get('registered') %}
+          <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialty }} ({{ d.city }})</option>
+          {% endfor %}
+        </select>
+        <label><input type="checkbox" name="consent" value="yes" required> ✓ {{ T('accord du patient','بموافقة المريض','موافقة المريض') }}</label>
+        <button class="btn small btn-sky" type="submit">🤝 {{ T('Partager','قسمو','شارك') }}</button>
+      </form>
+    </div>
+    {% if p.referral %}
+    <div class="card-inset">→ {{ T('Oriente vers :','موجه ل:','مُحوَّل إلى:') }} <b>{{ p.referral.full_name }}</b> ({{ p.referral.specialty }}) <small>[{{ p.referral.at }}]</small></div>
+    {% endif %}
+    {% if p.collab_doctors %}
+    <div class="card-inset">⇄ {{ T('Dossier partage avec :','الملف مقسم مع:','الملف مشترك مع:') }} {% for c in p.collab_doctors %}<b>{{ c.full_name }}</b> ({{ c.specialty }}){{ ', ' if not loop.last }}{% endfor %}</div>
+    {% endif %}
+  </details>
+
+  {% if p.access_log %}
+  <details style="margin:10px 0">
+    <summary>📜 {{ T("Journal d'accès (conformité CNDP)" ,'سجل الدخول (قانون 09-08)','سجل الوصول') }}</summary>
+    <table class="scales-table">
+      <tr><th>{{ T('Heure','الوقت','الوقت') }}</th><th>{{ T('Qui','شكون','من') }}</th><th>{{ T('Quoi','شنو','ماذا') }}</th></tr>
+      {% for a in p.access_log[-12:]|reverse %}
+      <tr><td>{{ a.at }}</td><td>{{ a.who }}</td><td>{{ a.what }}</td></tr>
+      {% endfor %}
+    </table>
+  </details>
+  {% endif %}
+
   <h3>📝 {{ T('Notes privées du médecin','ملاحظات الطبيب الخاصة','ملاحظات الطبيب الخاصة') }}</h3>
   <ul class="notes">{% for n in p.notes %}<li>{{ n }}</li>
   {% else %}<li>—</li>{% endfor %}</ul>
