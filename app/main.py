@@ -140,9 +140,10 @@ def get_report(session_id: str):
 @app.get("/doctors")
 def doctors(city: str | None = None, specialty: str | None = None):
     directory = DoctorDirectory()
+    items = directory.find(city=city, specialties=[specialty] if specialty else None)
     return {
-        "count": 0,
-        "items": directory.find(city=city, specialties=[specialty] if specialty else None),
+        "count": len(items),
+        "items": items,
     }
 
 

@@ -25,6 +25,12 @@ class Session:
     emergency: dict | None = None
     mh_flags: list = field(default_factory=list)
     mh_done: bool = False
+    tree_flag: str | None = None
+    tree_node: str | None = None
+    tree_pending: list = field(default_factory=list)
+    tree_covered: list = field(default_factory=list)
+    tree_await: str = "node"
+    tree_next: dict | None = None
     advice_given: list = field(default_factory=list)
     followups: list = field(default_factory=list)
     transcript: list = field(default_factory=list)

@@ -12,6 +12,7 @@ from ..knowledge.doctors import DoctorDirectory
 from ..knowledge.kb import KnowledgeBase
 from .replies import localized, template
 from .session import Session, new_dossier_number
+from .tree import DialogueTrees
 
 STOP_TOKENS = {"لا", "لالا", "لا لا", "صافي", "safi", "non", "no", "walou", "walo", "rien",
                "nothing", "ماشي", "كان كل", "هادشي كامل", "c est tout", "cst tout", "غير هادشي",
@@ -55,6 +56,7 @@ class MedicalAgent:
         self.doctors = doctors or DoctorDirectory()
         self.mh = MentalHealthScreening(emergency=self.emergency)
         self.detector = SymptomDetector(self.kb.symptoms)
+        self.trees = DialogueTrees()
         self.sessions: dict[str, Session] = {}
 
     def reload_knowledge(self):
@@ -62,6 +64,7 @@ class MedicalAgent:
         self.emergency = EmergencyService()
         self.doctors.reload()
         self.mh.reload()
+        self.trees.reload()
         self.detector = SymptomDetector(self.kb.symptoms)
 
     def create_session(self, payload: dict) -> Session:
@@ -88,7 +91,13 @@ class MedicalAgent:
     def handle_turn(self, session: Session, text: str) -> dict:
         session.add_user_message(text)
         lang = detect_language(text)
-        session.lang = lang
+        if session.tree_flag:
+            # pendant l'arborescence, on garde la langue choisie au debut
+            # (une reponse en arabe litteral re-detecterait "ar" et ferait
+            # osciller le dialogue darija -> ar)
+            lang = session.lang
+        else:
+            session.lang = lang
 
         analysis = self.detector.analyze(text, lang)
         for sid in analysis.symptoms:
@@ -118,7 +127,14 @@ class MedicalAgent:
             session.phase = "emergency"
             reply = self._final_reply(session, lang, "EMERGENCY")
         elif session.phase == "mh_screening":
-            if session.followups:
+            if session.tree_flag:
+                nxt, reply = self._tree_advance(session, lang)
+                if nxt is None:
+                    session.tree_flag = None
+                    session.mh_done = True
+                    reply = self._final_reply(session, lang, urgency)
+                    session.phase = "briefed"
+            elif session.followups:
                 reply = self._next_followup(session)
             else:
                 session.mh_done = True
@@ -170,9 +186,67 @@ class MedicalAgent:
             session.mh_done = True
             return self._final_reply(session, lang, session.urgency or "SELF_CARE")
         dis = self.mh.get(fid) or {}
+        if self.trees.has(fid):
+            # arborescence contextuelle : la question suivante depend de la reponse
+            session.tree_flag, session.tree_node = fid, self.trees.start(fid)
+            node = self.trees.node(fid, session.tree_node)
+            return self.trees.localized(node, lang)
         session.followups = list(dis.get("screening_questions", []))
         intro = template(lang, "mh_intro")
         return intro + "\n" + self._next_followup(session)
+
+    THEME_BRIDGES = {
+        "darija": "قبل ما نكمل، سولت وحدة خرى على داكشي اللي حكيتي عليه :",
+        "fr": "Avant de continuer, une question sur ce que vous venez de dire :",
+        "ar": "قبل أن أتابع، سؤال على ما ذكرته :",
+    }
+
+    def _tree_advance(self, session: Session, lang: str) -> tuple[str | None, str]:
+        """Arbre actif, AVEC file de themes : le patient melange souvent
+        plusieurs sujets dans une reponse ("مشكل عائلي وضربت معايا وخسّرت
+        الخدمة وما كنرقدش"). Chaque theme libre est recolte, mis en file,
+        puis pose un par un AVANT de faire avancer la chaine principale.
+        Retour : (next_id ou None si arbre termine, question/reponse)."""
+        answer = next((m["text"] for m in reversed(session.transcript) if m["role"] == "user"), "")
+
+        # (a) themes libres detectes dans CETTE reponse -> file d'attente
+        already = list(session.tree_covered) + [p["topic"] for p in session.tree_pending]
+        for topic in self.trees.scan_topics(answer, already):
+            session.tree_pending.append({"topic": topic, "q": self.trees.topic_question(topic, lang)})
+
+        # (b) reponse adressee a un noeud -> on route la chaine une seule fois
+        if session.tree_await == "node":
+            nxt, ack = self.trees.route(session.tree_flag, session.tree_node, answer, lang)
+            session.tree_next = {"id": nxt, "ack": ack}
+
+        # (c) themes en attente : on pose UNE question de relance, la chaine attend
+        if session.tree_pending:
+            thread = session.tree_pending.pop(0)
+            session.tree_covered.append(thread["topic"])
+            session.tree_await = "pending"
+            bridge = self.THEME_BRIDGES.get(lang) or self.THEME_BRIDGES["darija"]
+            return session.tree_flag or "pending_theme", bridge + "\n" + thread["q"]
+
+        # (d) chaine principale : avancer, en sautant les noeuds deja couverts
+        step = session.tree_next or {"id": None, "ack": ""}
+        node_id, ack = step.get("id"), step.get("ack", "")
+        skips = 0
+        while node_id is not None:
+            topic = self.trees.topic_of(session.tree_flag, node_id)
+            if topic and topic in session.tree_covered and skips < 3:
+                node_id = self.trees.default_next(session.tree_flag, node_id)
+                skips += 1
+                continue
+            break
+        if node_id is None:
+            return None, ""
+        session.tree_node = node_id
+        if topic and topic not in session.tree_covered:
+            session.tree_covered.append(topic)
+        node = self.trees.node(session.tree_flag, node_id)
+        q = self.trees.localized(node, lang)
+        session.tree_await = "node"
+        return node_id, (ack + "\n" + q if ack else q)
 
     def _session_urgency(self, session: Session, analysis, emergency_flag):
         merged = types.SimpleNamespace(

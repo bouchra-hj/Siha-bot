@@ -79,6 +79,19 @@ def main() -> int:
     ok = c.post("/app/report", data={"consent": "yes", "doctor_id": "DR-DEMO-001"})
     check("partage rapport", ok.status_code == 200)
     check("consent stocke", ui.STATE["amine"]["consent"] and ui.STATE["amine"]["consent"]["given"])
+    check("alerte rapport recu au docteur", ui.STATE["amine"].get("alerts") and
+          any("Rapport recu" in a for a in ui.STATE["amine"]["alerts"]))
+
+    # 8bis. recherche d'aidants par ville (accents-insensible + jamais vide)
+    from app.knowledge.doctors import DoctorDirectory
+    dd = DoctorDirectory()
+    check("annuaire oujda = 2 medecins", len(dd.find(city="Oujda")) == 2)
+    check("annuaire oujda+generaliste = D201",
+          [d["id"] for d in dd.find(city="Oujda", specialties=["generaliste"])] == ["D201"])
+    check("annuaire oujda+psychiatre = D202",
+          [d["id"] for d in dd.find(city="Oujda", specialties=["psychiatre"])] == ["D202"])
+    check("annuaire accents (meknes = Meknes)", len(dd.find(city="meknes")) == 2)
+    check("annuaire ville inconnue -> fallback non vide", len(dd.find(city="VilleInconnue123")) > 0)
 
     # 8. cote docteur
     check("logout", c.get("/logout").status_code in (302, 303))
@@ -100,7 +113,27 @@ def main() -> int:
     c.post("/doctor/subscribe")
     check("abonnement simule", ui.USERS_DOCTORS["dr.amrani"]["subscription"]["status"] == "active")
 
-    # 9. suppression de donnees patient
+    # 9. persistance : les donnees survivent au RESTART
+    #     on vide la memoire comme le ferait un redemarrage, puis on recharge
+    #     depuis data/runtime_state.json
+    from app.runtime_store import load_persisted
+    store = load_persisted()
+    check("persistance: rapport partage sauvegarde", bool(store.get("states", {}).get("amine", {}).get("shared_report")))
+    check("persistance: check-ins sauvegardes", len(store.get("states", {}).get("amine", {}).get("checkins", [])) > 0)
+    check("persistance: note docteur sauvegardee",
+          bool((store.get("demo_patients", {}).get("P-101", {}).get("notes")) or
+               (store.get("states", {}).get("amine", {}).get("notes"))))
+    ui.STATE.clear()
+    ui.USERS_PATIENTS.clear()
+    ui.DEMO_PATIENTS.clear()
+    ui.DEMO_PATIENTS.extend([dict(p) for p in ui.DATA["demo_patients"]])
+    ui._restore_stores()
+    check("restart: compte patient recharge", "amine" in ui.USERS_PATIENTS)
+    check("restart: rapport toujours la", ui.STATE.get("amine", {}).get("shared_report", {}).get("markdown"))
+    check("restart: consentement conserve", ui.STATE.get("amine", {}).get("consent", {}).get("given"))
+    check("restart: abonnement docteur conserve", ui.USERS_DOCTORS["dr.amrani"]["subscription"]["status"] == "active")
+
+    # 10. suppression de donnees patient
     check("logout", c.get("/logout").status_code in (302, 303))
     c.post("/login", data={"username": "amine", "password": "demo1234", "role": "patient"})
     check("suppression donnees", c.post("/app/data/delete").status_code in (302, 303))

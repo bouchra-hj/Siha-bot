@@ -112,6 +112,118 @@
       "city": "Fès",
       "address": "Ville Nouvelle, Av. Allal Ben Abdallah",
       "phone": "+212500000106"
+    },
+    {
+      "id": "D201",
+      "full_name": "Dr. Yassine Berrada",
+      "specialty": "generaliste",
+      "city": "Oujda",
+      "address": "Av. Mohammed V",
+      "phone": "+212500000201"
+    },
+    {
+      "id": "D202",
+      "full_name": "Dr. Leila Nouri",
+      "specialty": "psychiatre",
+      "city": "Oujda",
+      "address": "Centre-ville, rue Ibn Sina",
+      "phone": "+212500000202"
+    },
+    {
+      "id": "D203",
+      "full_name": "Dr. Hakim Toumi",
+      "specialty": "generaliste",
+      "city": "Tanger",
+      "address": "Bd Pasteur",
+      "phone": "+212500000203"
+    },
+    {
+      "id": "D204",
+      "full_name": "Dr. Sofia El Alami",
+      "specialty": "psychologue",
+      "city": "Tanger",
+      "address": "Malabata",
+      "phone": "+212500000204"
+    },
+    {
+      "id": "D205",
+      "full_name": "Dr. Rachid Benali",
+      "specialty": "generaliste",
+      "city": "Agadir",
+      "address": "Av. Hassan II",
+      "phone": "+212500000205"
+    },
+    {
+      "id": "D206",
+      "full_name": "Dr. Naima Choukri",
+      "specialty": "psychiatre",
+      "city": "Agadir",
+      "address": "Talborjt",
+      "phone": "+212500000206"
+    },
+    {
+      "id": "D207",
+      "full_name": "Dr. Omar Sabri",
+      "specialty": "generaliste",
+      "city": "Meknès",
+      "address": "Av. des FAR",
+      "phone": "+212500000207"
+    },
+    {
+      "id": "D208",
+      "full_name": "Dr. Imane Rochdi",
+      "specialty": "psychologue",
+      "city": "Meknès",
+      "address": "Hamria",
+      "phone": "+212500000208"
+    },
+    {
+      "id": "D209",
+      "full_name": "Dr. Karim Zerouali",
+      "specialty": "psychiatre",
+      "city": "Tétouan",
+      "address": "Centre-ville",
+      "phone": "+212500000209"
+    },
+    {
+      "id": "D210",
+      "full_name": "Dr. Salwa Idrissi",
+      "specialty": "generaliste",
+      "city": "Tétouan",
+      "address": "Av. Al Massira",
+      "phone": "+212500000210"
+    },
+    {
+      "id": "D211",
+      "full_name": "Dr. Mehdi Alaoui",
+      "specialty": "generaliste",
+      "city": "Kénitra",
+      "address": "Av. Mohammed Diouri",
+      "phone": "+212500000211"
+    },
+    {
+      "id": "D212",
+      "full_name": "Dr. Ghita Fassi",
+      "specialty": "psychologue",
+      "city": "Kénitra",
+      "address": "Centre-ville",
+      "phone": "+212500000212"
+    },
+    {
+      "id": "D213",
+      "full_name": "Dr. Anas Bourkia",
+      "specialty": "generaliste",
+      "city": "Salé",
+      "address": "Hay Salam",
+      "phone": "+212500000213"
+    },
+    {
+      "id": "D214",
+      "full_name": "Dr. Wijdane Kadiri",
+      "specialty": "psychiatre",
+      "city": "Salé",
+      "address": "Tabriquet",
+      "phone": "+212500000214"
     }
   ]
 }

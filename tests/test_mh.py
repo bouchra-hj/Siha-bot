@@ -79,16 +79,43 @@ def test_agent_mh_screening_flow(agent):
     r1 = agent.handle_turn(s, "كنحس براسي خانق")
     assert r1["phase"] == "mh_screening"
     assert "mh_depression" in r1["mh_flags"]
-    # reponse a la 1ere question -> 2eme question
-    r2 = agent.handle_turn(s, "اه، كثر من شهر")
-    assert r2["phase"] == "mh_screening"
-    # reponse a la 2eme question -> final
-    r3 = agent.handle_turn(s, "وايه، النوم تبدل عليا")
-    assert r3["phase"] == "briefed"
-    assert "mh_depression" in r3["mh_flags"]
+    # arborescence : la 1ere question demande la CAUSE (comme un medecin)
+    assert ("حاجة" in r1["reply"]) or ("سبب" in r1["reply"])
+    r = r1
+    answers = ["مشاكل فالفامي", "أسبوعين أو أكثر", "ما كنرقدش", "الشهية نقصت",
+               "لا، ما بقاو كيعجبوني", "كنقعد فالفراش", "التتركيز كتطيح", "أي", "صافي"]
+    for a in answers:
+        if r["phase"] == "briefed":
+            break
+        r = agent.handle_turn(s, a)
+    assert r["phase"] == "briefed"
+    assert "mh_depression" in r["mh_flags"]
     # destigma + orientation psychiatre dans la reponse finale
-    assert "جنين" in r3["reply"] or "psychiatre" in r3["reply"]
-    assert "psychiatre" in r3["recommended_specialties"]
+    assert ("جنين" in r["reply"]) or ("psychiatre" in r["reply"])
+    assert "psychiatre" in r["recommended_specialties"]
+
+
+def test_agent_multitheme_reply(agent):
+    """V6 : une reponse contenant PLUSIEURS sujets (famille + violence +
+    travail + sommeil) declenche une question de relance par theme, en
+    commencant par la securite (violence), puis la chaine reprend et SAUTE
+    les noeuds deja couverts."""
+    s = agent.create_session({"name": "Nadia", "city": "Oujda", "mode": "text"})
+    agent.handle_turn(s, "كنحس براسي خانق")
+    r2 = agent.handle_turn(s, "عندي مشكل عائلي وضربت معايا وخسّرت الخدمة ديالي وما كنرقدش")
+    # theme securitaire pose en premier
+    assert "ضرب" in r2["reply"]
+    r3 = agent.handle_turn(s, "ايه راه كيوقع دابا بصح")
+    # 2e theme mis en file : sommeil deja annonce par le patient
+    assert "رق" in r3["reply"]
+    r4 = agent.handle_turn(s, "صافي مشاكل الفامي مازال مستمرين")
+    # la chaine reprend sur le theme familial
+    assert("فالفامي" in r4["reply"]) or ("مشكل" in r4["reply"])
+    assert s.tree_covered, "themes reccoltes attendus"
+    assert "violence" in s.tree_covered
+    # le theme sommeil ne doit JAMAIS etre reposé par la chaine principale
+    agent.handle_turn(s, "اعوام")
+    assert "sommeil" in s.tree_covered
 
 
 def test_agent_mh_referral_specialties(agent):
