@@ -239,3 +239,43 @@ def test_secretary_role_rdv_only():
         else:
             saha_web.SECRETARIES[sec_user] = had
         saha_web._persist_stores()
+
+
+def test_report_survit_apres_restart_session_moteur():
+    """Regression : apres redemarrage (engine_sid perdu), /app/report doit
+    reconstruire le rapport depuis l'etat persiste SANS crash 500."""
+    st = _st()
+    backup = {k: st.get(k) for k in ("last_triage", "engine_sid", "shared_report", "consent", "waiting")}
+    try:
+        st["engine_sid"] = None  # comme apres un restart du serveur
+        st["last_triage"] = {
+            "language": "darija",
+            "detected_symptoms": [{"id": "cchat", "label_fr": "Insomnie",
+                                   "label_ar": "الأرق", "expression": "ma kanrqdch"}],
+            "mental_flags": [{"id": "mh_depression", "label_fr": "Depression",
+                              "label_ar": "الاكتئاب", "dsm_code": "F32"}],
+            "urgency": "RED", "summary": "ma kanrqdch kl lila",
+            "duration": {"value": 1, "unit": "mois"},
+            "advice": ["hygiene de sommeil"],
+            "recommended_specialties": ["psychiatre"],
+        }
+        c = _login_amine()
+        r = c.get("/app/report")
+        assert r.status_code == 200, "pas de crash 500 apres restart"
+        html = r.data.decode()
+        assert "Insomnie" in html and "الأرق" in html
+        assert "Amine" in html
+        # le rapport reste partageable : consentement -> envoye au medecin
+        st["shared_report"] = None
+        r = c.post("/app/report", data={"consent": "yes", "doctor_id": "DR-DEMO-001"})
+        html = r.data.decode()
+        assert r.status_code == 200
+        assert ("Rapport partag" in html) or ("بموافق" in html)  # confirmation fr ou darija
+        assert st["shared_report"]["urgency"] == "RED"
+    finally:
+        for k, v in backup.items():
+            if v is None:
+                st.pop(k, None)
+            else:
+                st[k] = v
+        saha_web._persist_stores()
