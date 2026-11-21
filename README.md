@@ -59,7 +59,7 @@ git push -u space main
 
 ## Mettre en ligne en 3 clics SANS carte bancaire (Railway)
 
-Railway se connecte avec le compte GitHub (pas de carte pour le plan essai gratuit) :
+Railway se connecte avec le compte GitHub (pas de carte) :
 
 1. https://railway.app → **Login with GitHub** → autoriser.
 2. **New Project** → **Deploy from GitHub repo** → choisir `Siha-bot`.
@@ -67,6 +67,28 @@ Railway se connecte avec le compte GitHub (pas de carte pour le plan essai gratu
 4. Onglet Settings → Networking → **Generate Domain** → URL publique `https://....up.railway.app`.
 
 > `railway.json` a la racine configure automatiquement build et start.
+
+## Mettre en ligne gratuitement SANS carte bancaire (PythonAnywhere)
+
+PythonAnywhere n'exige jamais de carte et l'app ne s'endort pas. Procédure :
+
+1. Créer un compte sur https://www.pythonanywhere.com (email suffit).
+2. Onglet **Consoles** → **Bash** → lancer :
+
+```bash
+git clone https://github.com/bouchra-hj/Siha-bot.git
+pip3.10 install --user -r ~/Siha-bot/requirements.txt
+```
+
+3. Onglet **Web** → **Add a new web app** → Manual configuration → **Python 3.10**.
+4. Dans cette page : Code → **WSGI configuration file** → remplacer tout son
+   contenu par le fichier `wsgi_pythonanywhere.py` du depot (apres avoir remplace
+   `VOTRE-USERNAME` par votre nom d'utilisateur PythonAnywhere).
+5. Bouton vert **Reload** → l'app est sur `https://VOTRE-USERNAME.pythonanywhere.com`.
+
+> Astuce demo : onglet Web → Static files → URL `/static/` → Directory
+> `/home/VOTRE-USERNAME/Siha-bot/static` (plus rapide sur la plan gratuite).
+
 
 ## Comptes de demonstration
 
