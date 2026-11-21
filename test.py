@@ -79,6 +79,19 @@ def main() -> int:
     ok = c.post("/app/report", data={"consent": "yes", "doctor_id": "DR-DEMO-001"})
     check("partage rapport", ok.status_code == 200)
     check("consent stocke", ui.STATE["amine"]["consent"] and ui.STATE["amine"]["consent"]["given"])
+    check("alerte rapport recu au docteur", ui.STATE["amine"].get("alerts") and
+          any("Rapport recu" in a for a in ui.STATE["amine"]["alerts"]))
+
+    # 8bis. recherche d'aidants par ville (accents-insensible + jamais vide)
+    from app.knowledge.doctors import DoctorDirectory
+    dd = DoctorDirectory()
+    check("annuaire oujda = 2 medecins", len(dd.find(city="Oujda")) == 2)
+    check("annuaire oujda+generaliste = D201",
+          [d["id"] for d in dd.find(city="Oujda", specialties=["generaliste"])] == ["D201"])
+    check("annuaire oujda+psychiatre = D202",
+          [d["id"] for d in dd.find(city="Oujda", specialties=["psychiatre"])] == ["D202"])
+    check("annuaire accents (meknes = Meknes)", len(dd.find(city="meknes")) == 2)
+    check("annuaire ville inconnue -> fallback non vide", len(dd.find(city="VilleInconnue123")) > 0)
 
     # 8. cote docteur
     check("logout", c.get("/logout").status_code in (302, 303))

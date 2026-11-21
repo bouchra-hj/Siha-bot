@@ -367,6 +367,8 @@ def patient_report():
             "markdown": report["markdown"],
             "sent_at": report["generated_at"],
         }
+        push_alert(doctor_id, user["full_name"],
+                   "Rapport recu (avec le consentement du patient) — urgence " + triage.get("urgency", "GREEN"))
         if triage.get("urgency") == "RED":
             push_alert(doctor_id, user["full_name"],
                        "Drapeau ROUGE partage par le patient — consultation immediate conseillee")
