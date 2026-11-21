@@ -584,6 +584,8 @@ def patient_chat():
 
 @app.route("/api/chat", methods=["POST"])
 def api_chat():
+    if session.get("role") != "patient":
+        return jsonify({"error": "auth"}), 401
     require_patient()
     payload = request.get_json(force=True, silent=True) or {}
     text = (payload.get("text") or "").strip()

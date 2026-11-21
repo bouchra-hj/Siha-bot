@@ -67,6 +67,20 @@
     return div;
   }
 
+  function sessionExpired() {
+    const err = document.createElement("div");
+    err.className = "bubble bot";
+    err.textContent = L === "fr" ? "La session a expire \u2014 reconnecte-toi :"
+      : (L === "ar" ? "\u0627\u0644\u0648\u0642\u062a \u062f\u064a\u0627\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0633\u0627\u0644\u0627 \u2014 \u0639\u0627\u0648\u062f \u062f\u062e\u0644 :"
+      : "\u0627\u0644\u0648\u0642\u062a \u062f\u064a\u0627\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0633\u0644\u0627 \u2014 \u0639\u0627\u0648\u062f \u062f\u062e\u0644 :");
+    const a = document.createElement("a");
+    a.href = "/login"; a.className = "btn small btn-sky";
+    a.style.marginLeft = "8px";
+    a.textContent = L === "fr" ? "Se connecter" : (L === "ar" ? "\u062f\u062e\u0648\u0644" : "\u062f\u062e\u0648\u0644");
+    err.appendChild(document.createElement("br")); err.appendChild(a);
+    chatEl.appendChild(err); chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
   function send(text) {
     if (!text.trim()) return;
     chatEl.appendChild(bubble(text, "user"));
@@ -80,7 +94,11 @@
     chatEl.appendChild(typing); chatEl.scrollTop = chatEl.scrollHeight;
     fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({text: text})})
-      .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(r => {
+        if (r.status === 401) { sessionExpired(); throw {silent: true}; }
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      })
       .then(out => {
         typing.remove();
         if (out.error) { chatEl.appendChild(bubble("Erreur — réessayez", "bot")); return; }
@@ -89,7 +107,8 @@
         else if (out.phase !== "briefed") chooser.style.display = "flex";
         chatEl.scrollTop = chatEl.scrollHeight;
       })
-      .catch(() => {
+      .catch(e => {
+        if (e && e.silent) return;
         typing.remove();
         // message + bouton reessayer : jamais de cul-de-sac pendant une demo
         const err = document.createElement("div");
