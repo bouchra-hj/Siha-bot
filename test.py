@@ -113,7 +113,27 @@ def main() -> int:
     c.post("/doctor/subscribe")
     check("abonnement simule", ui.USERS_DOCTORS["dr.amrani"]["subscription"]["status"] == "active")
 
-    # 9. suppression de donnees patient
+    # 9. persistance : les donnees survivent au RESTART
+    #     on vide la memoire comme le ferait un redemarrage, puis on recharge
+    #     depuis data/runtime_state.json
+    from app.runtime_store import load_persisted
+    store = load_persisted()
+    check("persistance: rapport partage sauvegarde", bool(store.get("states", {}).get("amine", {}).get("shared_report")))
+    check("persistance: check-ins sauvegardes", len(store.get("states", {}).get("amine", {}).get("checkins", [])) > 0)
+    check("persistance: note docteur sauvegardee",
+          bool((store.get("demo_patients", {}).get("P-101", {}).get("notes")) or
+               (store.get("states", {}).get("amine", {}).get("notes"))))
+    ui.STATE.clear()
+    ui.USERS_PATIENTS.clear()
+    ui.DEMO_PATIENTS.clear()
+    ui.DEMO_PATIENTS.extend([dict(p) for p in ui.DATA["demo_patients"]])
+    ui._restore_stores()
+    check("restart: compte patient recharge", "amine" in ui.USERS_PATIENTS)
+    check("restart: rapport toujours la", ui.STATE.get("amine", {}).get("shared_report", {}).get("markdown"))
+    check("restart: consentement conserve", ui.STATE.get("amine", {}).get("consent", {}).get("given"))
+    check("restart: abonnement docteur conserve", ui.USERS_DOCTORS["dr.amrani"]["subscription"]["status"] == "active")
+
+    # 10. suppression de donnees patient
     check("logout", c.get("/logout").status_code in (302, 303))
     c.post("/login", data={"username": "amine", "password": "demo1234", "role": "patient"})
     check("suppression donnees", c.post("/app/data/delete").status_code in (302, 303))

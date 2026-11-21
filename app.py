@@ -21,6 +21,7 @@ from flask import (Flask, abort, jsonify, redirect, render_template,
 
 from ai_engine import get_engine
 from app.reports.generator import build_report
+from app.runtime_store import load_persisted, save_persisted
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "clinical_data.json").read_text(encoding="utf-8"))
@@ -37,6 +38,46 @@ DEMO_PATIENTS = [dict(p) for p in DATA["demo_patients"]]
 
 # etat web par patient : session moteur, check-ins, consentement, partage
 STATE: dict[str, dict] = {}
+
+# ---------------------- persistance (survit au restart) ----------------------
+
+def _restore_stores():
+    """Au demarrage : remettre les patients/etats sauvegardes dans data/runtime_state.json."""
+    store = load_persisted()
+    for username, user in (store.get("patients") or {}).items():
+        USERS_PATIENTS[username] = dict(user)
+    for username, user in (store.get("doctors") or {}).items():
+        USERS_DOCTORS[username] = dict(user)
+    for uid, st in (store.get("states") or {}).items():
+        st = dict(st)
+        # les sessions du moteur vivent seulement en RAM : on repart d'une
+        # session neuve, mais rapports/consentement/check-ins/notes/alertes
+        # sont conserves
+        st["engine_sid"] = None
+        STATE[uid] = st
+    for pid, overrides in (store.get("demo_patients") or {}).items():
+        target = next((x for x in DEMO_PATIENTS if x["id"] == pid), None)
+        if target is not None:
+            target.update(overrides)
+
+
+def _persist_stores():
+    """Apres chaque modification : ecrire l'etat complet sur disque."""
+    try:
+        save_persisted({
+            "patients": USERS_PATIENTS,
+            "doctors": USERS_DOCTORS,
+            "states": STATE,
+            "demo_patients": {
+                p["id"]: {k: p[k] for k in ("notes", "alerts", "appointment") if k in p}
+                for p in DEMO_PATIENTS
+            },
+        })
+    except (OSError, TypeError):
+        pass  # la demo continue meme si le disque est en lecture seule
+
+
+_restore_stores()
 
 LANG_ORDER = ["fr", "darija", "ar"]
 RTL_LANGS = {"darija", "ar"}
@@ -241,6 +282,7 @@ def register():
                 "dossier_number": f"DOS-{uuid.uuid4().hex[:8].upper()}",
                 "linked_doctor": "DR-DEMO-001",
             }
+            _persist_stores()
             session["uid"], session["role"] = username, "patient"
             return redirect(url_for("patient_home"))
     cities = ["Casablanca", "Rabat", "Marrakech", "Fes", "Agadir", "Tanger", "Oujda", "Meknes"]
@@ -301,6 +343,7 @@ def api_chat():
     if out["urgency"] == "RED" and out["phase"] in ("briefed", "emergency", "mh_crisis"):
         push_alert(current_user().get("linked_doctor"), current_user()["full_name"],
                    "Drapeau ROUGE : idees de crise / urgence détectées — rapport a examiner immediatement")
+    _persist_stores()
     return jsonify(out)
 
 
@@ -329,6 +372,7 @@ def checkin():
         if len(checkins) >= 4 and sum(c["mood"] for c in checkins[-4:]) <= 6:
             push_alert(current_user().get("linked_doctor"), current_user()["full_name"],
                        "Alerte suivi : humeur basse plusieurs jours consecutifs (check-ins)")
+        _persist_stores()
         return redirect(url_for("checkin"))
     return render_template("checkin.html", checkins=st["checkins"][-7:], total=len(st["checkins"]))
 
@@ -372,6 +416,7 @@ def patient_report():
         if triage.get("urgency") == "RED":
             push_alert(doctor_id, user["full_name"],
                        "Drapeau ROUGE partage par le patient — consultation immediate conseillee")
+        _persist_stores()
         return render_template("report.html", sent=True, report=report,
                                shared_doctor_id=doctor_id, triage=triage, consent_text=DATA["consent"])
     return render_template("report.html", report=report, triage=triage, consent_text=DATA["consent"])
@@ -390,6 +435,7 @@ def delete_data():
         u = USERS_PATIENTS.get(uid)
         if u:
             u.pop("shared_report", None)
+        _persist_stores()
         session.clear()
         return redirect(url_for("index"))
     return render_template("delete.html")
@@ -447,6 +493,7 @@ def doctor_note(pid: str):
             target.setdefault("notes", []).append(note)
         else:
             STATE[pid].setdefault("notes", []).append(note)
+        _persist_stores()
     return redirect(url_for("doctor_patient", pid=pid))
 
 
@@ -463,6 +510,7 @@ def doctor_appointment(pid: str):
         target["appointment"] = {"status": "planned", "suggested": when}
     else:
         STATE[pid]["appointment"] = {"status": "planned", "suggested": when}
+    _persist_stores()
     return redirect(url_for("doctor_patient", pid=pid))
 
 
@@ -471,6 +519,7 @@ def doctor_subscribe():
     require_doctor()
     if request.method == "POST":
         USERS_DOCTORS[session["uid"]]["subscription"] = {"status": "active", "days_left": 30}
+        _persist_stores()
         return redirect(url_for("doctor_dash"))
     return render_template("subscribe.html")
 
