@@ -1,26 +1,45 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="card auth">
+  {% if role == 'doctor' %}
+  <h1>{{ T('Créer un compte médecin','صن᾿ح حساب طبيب','إنشاء حساب طبيب') }}</h1>
+  <p class="lead">{{ T("Essai gratuit 14 jours, puis 250 MAD/mois.","جرب مجانا 14 يوم، من بعد 250 درهم/شهر.","جرّب مجانًا 14 يومًا، ثم 250 درهمًا/شهر.") }}</p>
+  {% else %}
   <h1>{{ T('Créer un compte patient','صنع حساب مريض','إنشاء حساب مريض') }}</h1>
-  <p class="lead">{{ T('La patientèle : 100% gratuit, pour toujours.','للمرضى: مجاني 100%، دايما.','للمرضى: مجاني 100%، ودائماً.') }}</p>
+  <p class="lead">{{ T('La patientèle : 100% gratuit, pour toujours.','للمرضى: مجاني 100%، دايما.','للمرضى: مجاني 100%، ودائمًا.') }}</p>
+  {% endif %}
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
   <form method="post" class="auth-form">
+    <input type="hidden" name="role" value="{{ role }}">
     <input name="full_name" placeholder="{{ T('Nom complet','الاسم الكامل','الاسم الكامل') }}" required>
-    <input name="username" placeholder="{{ T('Nom d\u2019utilisateur','اسم المستعمل','اسم المستخدم') }}" required>
+    <input name="username" placeholder="{{ T('Nom d\u0027utilisateur','اسم المستخدم','اسم المستخدم') }}" required>
     <input name="password" type="password" placeholder="{{ T('Mot de passe (6+ caractères)','كلمة السر (6+ حروف)','كلمة السر (6+ أحرف)') }}" required>
+    {% if role == 'doctor' %}
+    <select name="specialty" required>
+      {% for s in specialties %}<option value="{{ s }}">{{ {'generaliste':'Généraliste — طبيب عام','psychiatre':'Psychiatre — طبيب نفسي','psychologue':'Psychologue — طبيب نفساني'}[s] }}</option>{% endfor %}
+    </select>
+    <p class="hint">{{ T("Vos futurs patients vous verront dans l\u0027annuaire.","المرضى ديالك غادي يلقاك في دليل الأطباء.","سيراك مرضاك في دليل الأطباء.") }}</p>
+    {% else %}
     <div class="row2">
       <input name="age" type="number" min="1" max="120" placeholder="{{ T('Âge','العمر','العمر') }}">
       <select name="sex"><option value="M">{{ T('Homme','راجل','ذكر') }}</option><option value="F">{{ T('Femme','مرا','أنثى') }}</option></select>
     </div>
-    <select name="city" required>
-      {% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
-    </select>
     <select name="language">
       <option value="darija">Darija (الدارجة)</option>
       <option value="ar">العربية</option>
       <option value="fr">Français</option>
     </select>
+    {% endif %}
+    <select name="city" required>
+      {% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+    {% if role == 'doctor' %}
+    <button class="btn btn-sky wide" type="submit">{{ T('Créer mon compte médecin','صنع حساب الطبيب ديالي','أنشئ حسابي كطبيب') }}</button>
+    <p class="hint">{{ T('You are a patient?','أنت مريض؟','أنت مريض؟') }} <a href="{{ url_for('register') }}">{{ T('Create a patient account','صنع حساب مريض','أنشئ حساب مريض') }}</a></p>
+    {% else %}
     <button class="btn btn-pink wide" type="submit">{{ T('Créer mon compte','صنع الحساب ديالي','أنشئ حسابي') }}</button>
+    <p class="hint">{{ T('You are a doctor?','أنت طبيب؟','أنت طبيب؟') }} <a href="{{ url_for('register', role='doctor') }}">{{ T('Create a doctor account','صنع حساب طبيب','أنشئ حساب طبيب') }}</a></p>
+    {% endif %}
   </form>
 </section>
 {% endblock %}

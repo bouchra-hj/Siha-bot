@@ -263,13 +263,19 @@ def login():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     error = None
+    role = request.values.get("role", "patient")  # ?role=doctor -> inscription medecin
+    if role not in ("patient", "doctor"):
+        role = "patient"
     if request.method == "POST":
         username = (request.form.get("username") or "").strip()
-        if not username or username in USERS_PATIENTS:
+        taken = username in (USERS_PATIENTS if role == "patient" else USERS_DOCTORS)
+        if not username or taken:
             error = "Nom d'utilisateur invalide ou deja pris"
         elif len(request.form.get("password") or "") < 6:
             error = "Mot de passe : 6 caracteres minimum"
-        else:
+        elif role == "doctor" and not (request.form.get("specialty") or "").strip():
+            error = "Specialite obligatoire pour un medecin"
+        if role == "patient":
             USERS_PATIENTS[username] = {
                 "id": f"P-{uuid.uuid4().hex[:8].upper()}",
                 "username": username,
@@ -285,8 +291,23 @@ def register():
             _persist_stores()
             session["uid"], session["role"] = username, "patient"
             return redirect(url_for("patient_home"))
+        # inscription medecin : essai gratuit 14 jours, dashboard complet
+        USERS_DOCTORS[username] = {
+            "id": f"DR-{uuid.uuid4().hex[:8].upper()}",
+            "username": username,
+            "password_hash": hash_pw(request.form["password"]),
+            "full_name": request.form.get("full_name") or username,
+            "specialty": (request.form.get("specialty") or "generaliste").strip(),
+            "city": request.form.get("city") or "Casablanca",
+            "subscription": {"status": "trial", "days_left": 14},
+        }
+        _persist_stores()
+        session["uid"], session["role"] = username, "doctor"
+        return redirect(url_for("doctor_dash"))
     cities = ["Casablanca", "Rabat", "Marrakech", "Fes", "Agadir", "Tanger", "Oujda", "Meknes"]
-    return render_template("register.html", error=error, cities=cities)
+    specialties = ["generaliste", "psychiatre", "psychologue"]
+    return render_template("register.html", error=error, cities=cities,
+                           specialties=specialties, role=role)
 
 
 @app.route("/logout")
