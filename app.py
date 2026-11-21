@@ -21,7 +21,8 @@ from flask import (Flask, abort, jsonify, make_response, redirect,
 
 from ai_engine import get_engine
 from app.knowledge.scales import compute_scales
-from app.reports.generator import build_report
+from app.reports.generator import build_report, render_markdown
+from app.reports.generator import URGENCY_FR
 from app.runtime_store import load_persisted, save_persisted
 
 ROOT = Path(__file__).resolve().parent
@@ -378,6 +379,12 @@ def index():
         role = session["role"]
         return redirect(url_for("doctor_dash" if role == "doctor" else "patient_home"))
     return render_template("index.html")
+
+
+@app.route("/ping")
+def ping():
+    """Keep-alive (cron-job.org) : reponse ultra-legere qui reveille la machine."""
+    return jsonify({"ok": True, "service": "SAHABOT Clinical", "time": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()})
 
 
 @app.route("/lang/<code>")
@@ -775,6 +782,52 @@ def app_lock():
                            alias=bool(st.get("alias_mode")))
 
 
+_URGENCY_APPROX = {"RED": "EMERGENCY", "ORANGE": "CONSULT_URGENT", "GREEN": "SELF_CARE"}
+
+
+def _rebuild_report_from_state(st: dict, user: dict, triage: dict) -> dict:
+    """Rapport reconstruit depuis l'etat persiste : la session du moteur
+    (RAM) est perdue apres un redemarrage, mais le triage, les preuves et
+    les echelles restent sauvegardes. Le patient ne doit JAMAIS voir de
+    crash sur /app/report."""
+    import datetime as _dt
+    anamnese = " | ".join(e.get("text", "") for e in st.get("evidence", [])) or triage.get("summary", "")
+    dur = triage.get("duration")
+    duration_txt = f"{dur['value']} {dur['unit']}" if isinstance(dur, dict) and dur else ""
+    urgency = _URGENCY_APPROX.get(triage.get("urgency", "GREEN"), "CONSULT")
+    report = {
+        "dossier_number": user.get("dossier_number") or triage.get("dossier_number") or "-",
+        "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "destination": (triage.get("recommended_specialties") or ["generaliste"])[0],
+        "patient": {
+            "full_name": user.get("full_name"),
+            "age": user.get("age"),
+            "sex": user.get("sex"),
+            "city": user.get("city"),
+        },
+        "interaction": {"mode": st.get("mode", "text"),
+                        "language": triage.get("language", "darija")},
+        "anamnese_patient": anamnese,
+        "agent_questions": "",
+        "symptoms_detected": triage.get("detected_symptoms", []),
+        "mental_health": [
+            {"id": m.get("id"), "label_fr": m.get("label_fr", m.get("id")),
+             "label_ar": m.get("label_ar", m.get("label_fr", m.get("id"))),
+             "dsm_code": m.get("dsm_code"), "referral": None, "urgency": None}
+            for m in triage.get("mental_flags", [])
+        ],
+        "severity": "NORMAL",
+        "duration": duration_txt,
+        "urgency": urgency,
+        "urgency_fr": URGENCY_FR.get(urgency, ""),
+        "emergency": None,
+        "advice_given": triage.get("advice", []),
+        "recommended_specialties": triage.get("recommended_specialties") or ["generaliste"],
+    }
+    report["markdown"] = render_markdown(report)
+    return report
+
+
 @app.route("/app/report", methods=["GET", "POST"])
 def patient_report():
     require_patient()
@@ -783,9 +836,14 @@ def patient_report():
     triage = st.get("last_triage")
     if triage is None:
         return render_template("report.html", no_data=True)
-    engine_session = ENGINE.get(st["engine_sid"])
-    report = build_report(engine_session, ENGINE.agent.kb, ENGINE.agent.mh)
-    report["ai_summary"] = ENGINE.summary_for_doctor(engine_session, language_of(report))
+    engine_session = ENGINE.get(st["engine_sid"]) if st.get("engine_sid") else None
+    if engine_session is not None:
+        report = build_report(engine_session, ENGINE.agent.kb, ENGINE.agent.mh)
+        report["ai_summary"] = ENGINE.summary_for_doctor(engine_session, language_of(report))
+    else:
+        # redemarrage / nouvelle session : on reconstruit depuis l'etat persiste
+        report = _rebuild_report_from_state(st, user, triage)
+        report["ai_summary"] = triage.get("summary") or report["anamnese_patient"]
     report["pre_analysis_label"] = "Pré-analyse IA — PAS un diagnostic médical"
     if request.method == "POST":
         if request.form.get("consent") != "yes":

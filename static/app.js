@@ -80,7 +80,7 @@
     chatEl.appendChild(typing); chatEl.scrollTop = chatEl.scrollHeight;
     fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({text: text})})
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then(out => {
         typing.remove();
         if (out.error) { chatEl.appendChild(bubble("Erreur — réessayez", "bot")); return; }
@@ -89,7 +89,22 @@
         else if (out.phase !== "briefed") chooser.style.display = "flex";
         chatEl.scrollTop = chatEl.scrollHeight;
       })
-      .catch(() => { typing.remove(); chatEl.appendChild(bubble("Erreur reseau", "bot")); });
+      .catch(() => {
+        typing.remove();
+        // message + bouton reessayer : jamais de cul-de-sac pendant une demo
+        const err = document.createElement("div");
+        err.className = "bubble bot";
+        err.textContent = L === "fr" ? "Erreur reseau — reenvoyer :"
+          : (L === "ar" ? "حدث خطأ في الاتصال — جرب من جديد:" : "صار مشكل فالاتصال — عاود صيفط:");
+        const btn = document.createElement("button");
+        btn.className = "btn small btn-sky";
+        btn.textContent = L === "fr" ? "↻ Reenvoyer" : (L === "ar" ? "↻ اعد الارسال" : "↻ عاود صيفط");
+        btn.onclick = () => { err.remove(); send(text); };
+        err.appendChild(document.createElement("br"));
+        err.appendChild(btn);
+        input.value = "";
+        chatEl.appendChild(err); chatEl.scrollTop = chatEl.scrollHeight;
+      });
     input.value = "";
   }
 
