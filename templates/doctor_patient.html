@@ -21,6 +21,27 @@
   </div>
   {% endif %}
 
+  <div class="brief card-inset">
+    <h3>⚡ {{ T('Brief avant consultation (30 secondes)','ملخص قبل الاستشارة (30 ثانية)','ملخص قبل الاستشارة') }}</h3>
+    <p><span class="urgency-badge u-{{ brief.urgency|lower if not brief.urgency.startswith('NEW') else 'orange' }}">{{ brief.urgency }}</span>
+       {% if brief.duration %} · ⏳ {{ brief.duration }}{% endif %}
+       {% if brief.destination %} · 🧭 {{ brief.destination }}{% endif %}</p>
+    {% if brief.anamnese %}
+    <p>🗣️ <i>{{ brief.anamnese[:400] }}</i></p>
+    {% endif %}
+    {% if brief.scales and brief.scales.estimation %}
+    <p class="scales-line">
+      📊 <b>PHQ-9 :</b> {{ brief.scales.phq9.total }} / 27 — {{ brief.scales.phq9.category }}
+      &nbsp;&nbsp; <b>GAD-7 :</b> {{ brief.scales.gad7.total }} / 21 — {{ brief.scales.gad7.category }}
+      <small>({{ T('estimé par la conversation — PAS un diagnostic','مقدّر من المحادثة — ماشي تشخيص','مقدّر من المحادثة — ليس تشخيصاً') }})</small>
+    </p>
+    {% endif %}
+    {% if brief.questions %}
+    <p>❓ {{ T('Questions suggérées :','أسئلة مقترحة:','أسئلة مقترحة:') }}</p>
+    <ul>{% for q in brief.questions %}<li>{{ q }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+
   <div class="report-grid">
     <div>
       <h3>{{ T('Symptômes détectés (IA)','الأعراض المكتشفة (IA)','الأعراض المكتشفة (IA)') }}</h3>
@@ -52,6 +73,29 @@
   {% if p.report_markdown %}
   <h3>{{ T('Rapport partagé par le patient (avec son accord)','التقرير المشارك من المريض (بموافقته)','التقرير المشارك من المريض') }}</h3>
   <div class="md-view">{{ p.report_markdown|md_mini|safe }}</div>
+  {% endif %}
+
+  {% if brief.scales and brief.scales.estimation and p.scales_history %}
+  <h3>📈 {{ T('Évolution PHQ-9 / GAD-7','تطور PHQ-9 / GAD-7','تطور PHQ-9 / GAD-7') }}</h3>
+  <table class="scales-table">
+    <tr><th>{{ T('Date','التاريخ','التاريخ') }}</th><th>PHQ-9</th><th>GAD-7</th></tr>
+    {% for h in p.scales_history[-8:] %}
+    <tr><td>{{ h.date }}</td><td>{{ h.phq9 }}</td><td>{{ h.gad7 }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  {% if brief.evidence %}
+  <h3>🌐 {{ T('Traducteur : paroles du patient → termes cliniques','المترجم: كلام المريض → مصطلحات سريرية','المترجم: كلام المريض → مصطلحات سريرية') }}</h3>
+  <table class="translator-table">
+    <tr><th>{{ T('Ce que le patient a dit (darija/fr/ar)','ما قاله المريض','ما قاله المريض') }}</th><th>{{ T('Terme clinique','المصطلح السريري','المصطلح السريري') }}</th></tr>
+    {% for e in brief.evidence[-8:] if e.text %}
+    <tr>
+      <td class="quote">« {{ e.text }} »</td>
+      <td class="clin">{% for l in e.get('langs', []) or [] %}<span class="clin-chip">{{ l }}</span> {% else %}<span class="clin-chip">{% for t in e.get('terms', []) %}{{ t }} {% endfor %}</span>{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
   {% endif %}
 
   <h3>📝 {{ T('Notes privées du médecin','ملاحظات الطبيب الخاصة','ملاحظات الطبيب الخاصة') }}</h3>

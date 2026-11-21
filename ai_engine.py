@@ -104,6 +104,9 @@ class SahabotEngine:
                 "id": d["id"],
                 "label_fr": d["label"].get("fr", d["id"]),
                 "label_ar": d["label"].get("ar", d["id"]),
+                # expression EXACTE (darija/fr/ar) que le patient a ecrite ->
+                # sert au "traducteur" cote medecin (paroles -> terme clinique)
+                "expression": d.get("expression_matched"),
             }
             for d in payload.get("detected_symptoms", [])
         ]
@@ -133,6 +136,7 @@ class SahabotEngine:
             "follow_up_question": follow_up,
             "summary": summary,
             "phase": payload.get("phase"),
+            "duration": payload.get("duration"),
             "reply": payload.get("reply", ""),
             "speak": payload.get("speak", payload.get("reply", "")),
             "advice": advice,

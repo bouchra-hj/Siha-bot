@@ -22,7 +22,20 @@
       <a href="{{ url_for('patient_report') }}">{{ T('Rapport','التقرير','التقرير') }}</a>
     {% elif user and session.get('role')=='doctor' %}
       <a href="{{ url_for('doctor_dash') }}">{{ T('Mes patients','المرضى ديالي','مرضاي') }}</a>
+      <a href="{{ url_for('doctor_agenda') }}">{{ T('Agenda','برنامج المواعيد','برنامج المواعيد') }}</a>
       <a href="{{ url_for('doctor_subscribe') }}">{{ T('Abonnement','الاشتراك','الاشتراك') }}</a>
+      <details class="bell no-print">
+        <summary>🔔<span class="badge">{{ bell_alerts|length }}</span></summary>
+        {% if bell_alerts %}
+          <div class="bell-drop card-inset">
+            {% for pid, name, txt, color in bell_alerts[:8] %}
+              <a class="alert-line a-{{ color|lower }}" href="{{ url_for('doctor_patient', pid=pid) }}">{{ color == 'RED' and '🔴' or (color == 'ORANGE' and '🟠' or '⚪') }} {{ name }} — {{ txt }}</a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="bell-drop card-inset"><small>{{ T('Aucune alerte','ما كايناش تنبيهات','لا تنبيهات') }}</small></div>
+        {% endif %}
+      </details>
     {% else %}
       <a href="{{ url_for('pricing') }}">{{ T('Tarifs','الأثمنة','الأثمنة') }}</a>
     {% endif %}
