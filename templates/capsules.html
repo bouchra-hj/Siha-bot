@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions">
+  <h1>🎧 {{ T('Capsules en darija : comprendre sans peur','كبسولات بالدارجة: نفيهمو بلا خوف','كبسولات للفهم بلا خوف') }}</h1>
+</header>
+<p class="lead"><small>{{ T('Respectueux de nos croyances, jamais jugeant. Le savoir enleve la peur.','محترمين للمعتقدات، بلا ما نحكمو على شي واحد. العلم كيحيد الخوف.','محترمة للمعتقدات، بلا حكم. العلم يزيل الخوف.') }}</small></p>
+{% for c in capsules %}
+<section class="card">
+  <h2>{{ c.icon }} {{ c.title[L] or c.title.fr }}</h2>
+  <p>{{ c.body[L] or c.body.fr }}</p>
+  <div class="card-inset"><b>💡 {{ T('A faire','شنو تدير','ما تفعله') }} :</b> {{ c.action[L] or c.action.fr }}</div>
+</section>
+{% endfor %}
+<section class="card">
+  <div class="mini-links">
+    <a href="{{ url_for('patient_doctors') }}">🧺 {{ T('Medecins de ma ville','أطباء المدينة ديالي','أطباء مدينتي') }}</a> ·
+    <a href="{{ url_for('structures') }}">🏥 {{ T('Structures pres de moi','مراكز قريبين مني','مراكز قريبة مني') }}</a> ·
+    <a href="{{ url_for('exercices') }}">🫁 {{ T('Exercices calming','تمارين التهدئة','تمارين تهدئة') }}</a>
+  </div>
+</section>
+{% endblock %}

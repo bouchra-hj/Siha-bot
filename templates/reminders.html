@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>⏰ {{ T('Mes rappels de traitement','التذكيرات ديالي','تذكيراتي') }}</h1>
+  <p class="lead"><small>{{ T('Ce qui est marque ici reste dans l application. Le medecin peut ajouter un rappel seulement avec ton accord.','اللي مكتوب هنا بقى داخل التطبيق. الطبيب كيقدر يزيد تذكير غير بموافقتك.','ما ورد هنا يبقى within التطبيق. الطبيب يضيف تذكيراً بموافقتك فقط.') }}</small></p>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="action" value="add">
+    <input name="label" placeholder="{{ T('ex: goutte du soir','مثال: قطرات الليل','مثال: القطرات مساءً') }}" required>
+    <input name="time" placeholder="{{ T('ex: 21h','مثال: 21h','مثال: 21h') }}">
+    <button class="btn small btn-sky" type="submit">➕ {{ T('Ajouter','زيد','أضف') }}</button>
+  </form>
+  {% for r in reminders %}
+  <div class="card-inset row-between">
+    <span>{{ '✅' if r.done else '⬜' }} <b>{{ r.label }}</b> <small>{{ r.when }}</small></span>
+    <div class="inline-form">
+      <form method="post" action="{{ url_for('patient_reminders') }}">
+        <input type="hidden" name="action" value="toggle"><input type="hidden" name="i" value="{{ loop.index0 }}">
+        <button class="btn small btn-ghost" type="submit">{{ T('fait','دارها','تمت') }}</button>
+      </form>
+      <form method="post" action="{{ url_for('patient_reminders') }}">
+        <input type="hidden" name="action" value="del"><input type="hidden" name="i" value="{{ loop.index0 }}">
+        <button class="btn small btn-ghost" type="submit">🗑️</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p>{{ T('Pas encore de rappels.','مازال ماكاينش تذكيرات.','لا تذكيرات بعد.') }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>💬 {{ T('Messagerie avec le docteur','الرسائل مع الطبيب','الرسائل مع الطبيب') }}</h1>
+  <p class="lead"><small>{{ T('Messages internes a l application avec votre medecin lie. PAS pour les urgences : composez le 141.','رسائل داخل التطبيق مع الطبيب. للمستعجل: عيّط ل 141.','رسائل داخل التطبيق مع طبيبك. للطوارئ اتصل بـ 141.') }}</small></p>
+  <div class="chat-log" style="margin:10px 0">
+    {% for m in messages %}
+      <div class="bubble {{ 'user' if m.from == 'patient' else 'bot' }}">
+        <b>{{ '🧑‍⚕️ ' + (doctor.full_name or 'Medecin') if m.from == 'doctor' else user.full_name }}</b><br>
+        {{ m.text }} <small>{{ m.at or '' }}</small>
+      </div>
+    {% else %}
+      <p>{{ T('Aucun message pour le moment.','مازال ماكاينش رسائل.','لا رسائل بعد.') }}</p>
+    {% endfor %}
+  </div>
+  <form method="post" class="inline-form">
+    <input name="text" placeholder="{{ T('Ecrire au medecin...','كتب للطبيب...','اكتب للطبيب...') }}" required>
+    <button class="btn small btn-sky" type="submit">➤</button>
+  </form>
+</section>
+{% endblock %}

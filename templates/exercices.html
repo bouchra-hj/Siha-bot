@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions">
+  <h1>🫁 {{ T('Exercices audio en darija','تمارين صوتية بالدارجة','تمارين صوتية بالدارجة') }}</h1>
+</header>
+<p class="lead"><small>{{ T('Le navigateur lit les consignes a voix haute (poids leger, marche dans les zones rurales).','المتصفح كيقرا التعليمات بصوت عالٍ (خفيف، كيخدم حتى فالمناطق القروية).','المتصفح يقرأ التعليمات بصوت عالٍ (خفيف، يعمل حتى في المناطق القروية).') }}</small></p>
+
+<section class="card">
+  <h2>🫁 {{ T('Respiration 4-7-8 (2 min)','التنفس 4-7-8 (دقيقتين)','التنفس 4-7-8') }}</h2>
+  <div class="breath-anim" id="breathCircle"></div>
+  <p id="breathStep" class="center-text">…</p>
+  <button class="btn btn-sky" id="btnBreath">▶️ {{ T('Commencer','بدا','ابدأ') }}</button>
+  <button class="btn btn-ghost" id="btnBreathStop">⏹ {{ T('Arreter','وقف','إيقاف') }}</button>
+</section>
+
+<section class="card">
+  <h2>🧘 {{ T('Relaxation des muscles (3 min)','استرخاء العضلات (3 دقايق)','استرخاء العضلات') }}</h2>
+  <p>{{ T('Serme puis relache chaque groupe de muscles, des pieds jusqu a la tete.','شد العضلات من بعد خليهم يرتاحو، من الرجلين حتى الراس.','شدّ ثم استرخِ كل عضلة، من القدمين حتى الرأس.') }}</p>
+  <button class="btn btn-sky" id="btnRelax">🔊 {{ T('Ecouter','سمع','استمع') }}</button>
+  <button class="btn btn-ghost" id="btnRelaxStop">⏹</button>
+  <ol id="relaxSteps">
+    <li>{{ T('Serme les pieds... relache','شد الرجلين... ارتاح','شدّ القدمين... استرخِ') }}</li>
+    <li>{{ T('Les mollets... relache','أصابع الأرجل... ارتاح','الساقان... استرخِ') }}</li>
+    <li>{{ T('Les cuisses... relache','الفخذين... ارتاح','الفخذان... استرخِ') }}</li>
+    <li>{{ T('Les mains... relache','اليدين... ارتاح','اليدان... استرخِ') }}</li>
+    <li>{{ T('Les epaules... relache','الكتاف... ارتاح','الكتفان... استرخِ') }}</li>
+    <li>{{ T('Le visage... relache','الوجه... ارتاح','الوجه... استرخِ') }}</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>🛬 {{ T('Retour au calme 5-4-3-2-1 (grounding)','الرجوع للهدوء 5-4-3-2-1','العودة لهدوء 5-4-3-2-1') }}</h2>
+  <p>{{ T('Pour quand la pensee tourbillonne : nomme ce que tu vois, touche, entends, sens et goute.','ملّي الأفكار كتجري: سمّي 5 حوايش كتشوف، 4 كتلمس، 3 كتسمع، 2 كتشوف ريحتهم، 1 كتدوق.','عندما تتسارع الأفكار: قُل 5 أشخاص تراهم، 4 تلمسها، 3 تسمعها، 2 تشمها، 1 تتذوقه.') }}</p>
+  <button class="btn btn-sky" id="btnGround">🔊 {{ T('Ecouter','سمع','استمع') }}</button>
+  <button class="btn btn-ghost" id="btnGroundStop">⏹</button>
+</section>
+<script>
+(function(){
+  var LANG = "{{ 'ar-MA' if L in ('darija','ar') else 'fr-FR' }}";
+  function say(txt, cb){
+    try{
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = LANG; u.rate = 0.85;
+      if (cb) u.onend = cb;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){ if(cb) setTimeout(cb, 1500); }
+  }
+  /* --- respiration 4-7-8 --- */
+  var breathTimer=null;
+  var stepsB=[["شهيق 4…",4000],["حبس 7…",7000],["زفير 8…",8000]];
+  var bi=0, running=false;
+  var circle=document.getElementById('breathCircle'), label=document.getElementById('breathStep');
+  function nextB(){
+    if(!running) return;
+    var st=stepsB[bi%stepsB.length];
+    label.textContent=st[0];
+    circle.className="breath-anim " + (bi%3===0?"grow":(bi%3===1?"hold":"shrink"));
+    say(st[0]); bi++;
+    breathTimer=setTimeout(nextB, st[1]);
+  }
+  document.getElementById('btnBreath').onclick=function(){ running=true; bi=0; nextB(); };
+  document.getElementById('btnBreathStop').onclick=function(){ running=false; clearTimeout(breathTimer); speechSynthesis.cancel(); label.textContent="…"; circle.className="breath-anim"; };
+  /* --- relaxation --- */
+  var rSteps=[].slice.call(document.querySelectorAll('#relaxSteps li')).map(function(li){return li.textContent;});
+  var ri=0, rRun=false;
+  function nextR(){ if(!rRun) return; if(ri>=rSteps.length){rRun=false;return;} say(rSteps[ri]+". " + "{{ T('relache','رتاح','استرخِ') }}"); ri++; setTimeout(nextR, 6000); }
+  document.getElementById('btnRelax').onclick=function(){ rRun=true; ri=0; nextR(); };
+  document.getElementById('btnRelaxStop').onclick=function(){ rRun=false; speechSynthesis.cancel(); };
+  /* --- grounding --- */
+  var gRun=false;
+  var gSteps=["5 حوايش كتشوف…","4 حوايش كتلمس…","3 حوايش كتسمع…","2 ريحات…","1 حاجة كتدوقها…"];
+  var gi=0;
+  function nextG(){ if(!gRun) return; if(gi>=gSteps.length){gRun=false;return;} say(gSteps[gi]); gi++; setTimeout(nextG, 7000); }
+  document.getElementById('btnGround').onclick=function(){ gRun=true; gi=0; nextG(); };
+  document.getElementById('btnGroundStop').onclick=function(){ gRun=false; speechSynthesis.cancel(); };
+})();
+</script>
+{% endblock %}

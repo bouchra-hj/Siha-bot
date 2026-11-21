@@ -1,0 +1,174 @@
+{
+  "_note": "Annuaire des structures de soins (demo, hackathon) — type de cout APPROXIMATIF.",
+  "version": "V11",
+  "structures": [
+    {
+      "name": "Hopital Ar-Razi (CHU) — service de psychiatrie",
+      "city": "Salé",
+      "type": "hopital_public",
+      "type_l": {
+        "fr": "Hopital public",
+        "darija": "مستشفى عمومي",
+        "ar": "مستشفى عمومي"
+      },
+      "cost": {
+        "fr": "Gratuit / tres bas (carte AMO)",
+        "darija": "مجاني / قليل (بالكارط ديال AMO)",
+        "ar": "مجاني / منخفض"
+      },
+      "phone": "0537 86 35 00",
+      "note": {
+        "fr": "Urgences psychiatriques 24h",
+        "darija": "مستعجلات نفسية 24 ساعة",
+        "ar": "طوارئ نفسية 24 ساعة"
+      }
+    },
+    {
+      "name": "Centre Medico-Psychologique (CMP)",
+      "city": "Casablanca",
+      "type": "public",
+      "type_l": {
+        "fr": "Centre public",
+        "darija": "مركز عمومي",
+        "ar": "مركز عمومي"
+      },
+      "cost": {
+        "fr": "Gratuit ou tres bas",
+        "darija": "مجاني ولا قليل بزاف",
+        "ar": "مجاني أو منخفض جداً"
+      },
+      "phone": "0522 60 61 00",
+      "note": {
+        "fr": "Consultation psychiatrique + psychologue",
+        "darija": "طبيب نفسي وأخصائي نفسي",
+        "ar": "طبيب نفسي وأخصائي نفسي"
+      }
+    },
+    {
+      "name": "Association Alboussaala (sante mentale)",
+      "city": "Rabat",
+      "type": "association",
+      "type_l": {
+        "fr": "Association",
+        "darija": "جمعية",
+        "ar": "جمعية"
+      },
+      "cost": {
+        "fr": "Gratuit / participation libre",
+        "darija": "مجاني / مشاركة متروكة",
+        "ar": "مجاني / مشاركة حرة"
+      },
+      "phone": "0537 20 20 20",
+      "note": {
+        "fr": "Accompagnement et ecoute",
+        "darija": "مواكبة والسمع",
+        "ar": "دعم واستماع"
+      }
+    },
+    {
+      "name": "Cabinet de psychiatrie prive",
+      "city": "Casablanca",
+      "type": "prive",
+      "type_l": {
+        "fr": "Cabinet prive",
+        "darija": "عيادة خاصة",
+        "ar": "عيادة خاصة"
+      },
+      "cost": {
+        "fr": "200-500 MAD la seance (variable)",
+        "darija": "200-500 درهم الجلسة (كيفرق)",
+        "ar": "200-500 درهم للجلسة"
+      },
+      "phone": "-",
+      "note": {
+        "fr": "Remboursement possible AMO/CNSS",
+        "darija": "يمكن الكولي بـ AMO/CNSS",
+        "ar": "يمكن الاسترجاع عبر AMO/CNSS"
+      }
+    },
+    {
+      "name": "Hopital Cheikh Khalifa — psy",
+      "city": "Casablanca",
+      "type": "prive",
+      "type_l": {
+        "fr": "Clinique privee",
+        "darija": "عيادة خاصة",
+        "ar": "عيادة خاصة"
+      },
+      "cost": {
+        "fr": "Moyen a eleve",
+        "darija": "متوسط حتى مرتفع",
+        "ar": "متوسط إلى مرتفع"
+      },
+      "phone": "0522 53 04 00",
+      "note": {
+        "fr": "Plateau technique complet",
+        "darija": "تجهيزات كاملة",
+        "ar": "تجهيزات كاملة"
+      }
+    },
+    {
+      "name": "Centre psy — SIDI MAAROUF",
+      "city": "Casablanca",
+      "type": "prive",
+      "type_l": {
+        "fr": "Cabinet prive",
+        "darija": "عيادة خاصة",
+        "ar": "عيادة خاصة"
+      },
+      "cost": {
+        "fr": "~300 MAD la seance",
+        "darija": "حوالي 300 درهم الجلسة",
+        "ar": "حوالي 300 درهم للجلسة"
+      },
+      "phone": "-",
+      "note": {
+        "fr": "Psychologue enfants + adultes",
+        "darija": "أخصائي نفسي للصغار والكبار",
+        "ar": "أخصائي نفسي للأطفال والكبار"
+      }
+    },
+    {
+      "name": "Hopital provincial — psychiatrie",
+      "city": "Oujda",
+      "type": "hopital_public",
+      "type_l": {
+        "fr": "Hopital public",
+        "darija": "مستشفى عمومي",
+        "ar": "مستشفى عمومي"
+      },
+      "cost": {
+        "fr": "Gratuit / tres bas",
+        "darija": "مجاني / قليل",
+        "ar": "مجاني / منخفض"
+      },
+      "phone": "-",
+      "note": {
+        "fr": "File d'attente parfois longue : SAHABOT assure le suivi en attendant",
+        "darija": "المتش كيطل بزاف: سهّا كتواكل فهاد المدة",
+        "ar": "قائمة الانتظار طويلة: ساهم يتابعك أثناءها"
+      }
+    },
+    {
+      "name": "Croissant-Rouge marocain — ecoute",
+      "city": "Agadir",
+      "type": "association",
+      "type_l": {
+        "fr": "Association",
+        "darija": "جمعية",
+        "ar": "جمعية"
+      },
+      "cost": {
+        "fr": "Gratuit",
+        "darija": "مجاني",
+        "ar": "مجاني"
+      },
+      "phone": "0528 84 22 22",
+      "note": {
+        "fr": "Premiere aide psychologique",
+        "darija": "الإعانة الأولية النفسية",
+        "ar": "الدعم النفسي الأولي"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions">
+  <h1>🏥 {{ T('Structures de soins près de toi','مراكز قريبة منك','مراكز المستعجلات قريبة منك') }}</h1>
+</header>
+<p class="lead"><small>{{ T('Avec le type de cout APPROXIMATIF — pour chaque budget. (Donnees de demo)','مع التقدير التقريبي ديال الثمن — لكل ميزانية. (بيانات تجريبية)','مع تقدير تقريبي للتكلفة — لكل ميزانية. (بيانات تجريبية)') }}</small></p>
+<form method="get" class="filter-form">
+  <select name="city" onchange="this.form.submit()">
+    <option value="">{{ T('Toutes les villes','جميع المدن','جميع المدن') }}</option>
+    {% for c in cities %}<option value="{{ c }}" {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}
+  </select>
+</form>
+{% for s in structures %}
+<div class="card">
+  <div class="row-between">
+    <span><b>{{ s.name }}</b> · 📍 {{ s.city }}</span>
+    <span class="clin-chip">{{ s.type_l[L] or s.type_l.fr }}</span>
+  </div>
+  <p>💰 {{ s.cost[L] or s.cost.fr }}{% if s.note %} — <small>{{ s.note[L] or s.note.fr }}</small>{% endif %}
+     {% if s.phone and s.phone != '-' %} · ☎️ <a href="tel:{{ s.phone|replace(' ','') }}">{{ s.phone }}</a>{% endif %}</p>
+</div>
+{% else %}
+<p class="card">{{ T('Aucune structure trouvee dans cette ville.', 'ماكاينش نتائج فهاد المدينة.', 'لا نتائج في هذه المدينة.') }}</p>
+{% endfor %}
+<div class="mini-links">🧺 <a href="{{ url_for('patient_doctors') }}">{{ T('Medecins de ma ville','أطباء المدينة ديالي','أطباء مدينتي') }}</a>
+ · 🚨 <a href="{{ url_for('emergencies') }}">{{ T('Urgences','المستعجل','الطوارئ') }}</a></div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{
+  "_note": "Capsules educatives SAHABOT (darija fr ar) — ton chaleureux, jamais jugeant.",
+  "version": "V11",
+  "capsules": [
+    {
+      "id": "depression",
+      "icon": "🌧️",
+      "title": {
+        "fr": "C'est quoi la depression ?",
+        "darija": "شنو هي الاكتئاب؟",
+        "ar": "ما هو الاكتئاب؟"
+      },
+      "body": {
+        "fr": "La depression n'est pas de la faiblesse et ce n'est pas une folie : c'est une maladie du moral qui se soigne, comme l'hypertension ou le diabete. En darija on dit aussi « elhemm taeh ».",
+        "darija": "الاكتئاب ماشي ضعف وماشي جنون: هادي مرض ديال الروح كيتعالج بحال الضغط ولا السكر. فالدارجة كنقولو «الهم تاح».",
+        "ar": "الاكتئاب ليس ضعفاً وليس جنوناً، بل مرضُ روحٍ يُعالج كما يُعالج الضغط أو السكر."
+      },
+      "action": {
+        "fr": "Si le moral est lourd depuis plus de 2 semaines, montre-le a un medecin : ce n'est pas une honte.",
+        "darija": "إلا دازت أكثر من سيمانة والهم تقيل على قلبك، وريها لطبيب — ماشي عيب.",
+        "ar": "إذا امتد الحزن أكثر من أسبوعين، راجع طبيباً — لا عيب في ذلك."
+      }
+    },
+    {
+      "id": "anxiety",
+      "icon": "💨",
+      "title": {
+        "fr": "C'est quoi l'anxiete ?",
+        "darija": "شنو هي القلق؟",
+        "ar": "ما هو القلق؟"
+      },
+      "body": {
+        "fr": "Une peur sans danger reel : le coeur bat fort, la poitrine se serre, les pensees accelerent. Le corps croit a un danger qui n'existe pas. Tres frequent : 1 personne sur 5 en fait l'experience un jour.",
+        "darija": "خوف بلا خطر حقيقي: القلب كيدق بقوة، الصدر كيضيق، والأفكار كتجري. الجسم كيبان ليه خطر ماكاينش. شائعة: واحد فكل خمسة كيديرو مجرّب.",
+        "ar": "خوفٌ دون خطر حقيقي: قلبٌ يتسارع وصدرٌ يضيق وأفكارٌ متسارعة. شائع: واحد من كل خمسة."
+      },
+      "action": {
+        "fr": "La respiration 4-7-8 coupe la crise en 2 minutes. Essaie l'exercice audio.",
+        "darija": "التنفس 4-7-8 كيوقف هجمة القلق فدقيقة دقايق. جرّب التمرين الصوتي.",
+        "ar": "تمرين التنفس 4-7-8 يوقف نوبة القلق في دقائق."
+      }
+    },
+    {
+      "id": "psy",
+      "icon": "🧑‍⚕️",
+      "title": {
+        "fr": "Psychiatre ou psychologue : qui fait quoi ?",
+        "darija": "طبيب نفسي ولا أخصائي نفسي: شكون يدبر شنو؟",
+        "ar": "الطبيب النفسي والأخصائي النفسي"
+      },
+      "body": {
+        "fr": "Le psychologue ECOUTE et fait parler (sans medicaments). Le psychiatre est un medecin : il peut prescrire si besoin. Les deux travaillent ensemble. Les voir = prendre soin de soi, comme chez le dentiste.",
+        "darija": "الأخصائي النفسي كيسمعك وكيهضر معاك (بلا دوا). الطبيب النفسي طبيب رابح: يقدر يكتب ليك الدوا إلا لزم. الجوج كيخدمو مع بعضياتهم. تمشي عندهم بحال ما كتمشي عند طبيب الأسنان — ماشي عيب.",
+        "ar": "الأخصائي النفسي يستمع ويحاور، والطبيب النفسي طبيب يمكنه وصف الدواء عند الحاجة، والاثنان يعملان معاً."
+      },
+      "action": {
+        "fr": "Ouvre l'annuaire : medecins et structures pres de toi, avec le type de cout.",
+        "darija": "حل الدليل: أطباء ومراكز قريبين منك، مع التقدير ديال الثمن.",
+        "ar": "افتح الدليل: أطباء ومراكز قريبة منك مع التقدير التقريبي للتكلفة."
+      }
+    },
+    {
+      "id": "sommeil",
+      "icon": "🌙",
+      "title": {
+        "fr": "Le sommeil et le moral",
+        "darija": "النوم والمزاج",
+        "ar": "النوم والمزاج"
+      },
+      "body": {
+        "fr": "Le corps et le moral marchent ensemble : mal dormir aggrave le stress, et le stress gate le sommeil. On casse ce cercle par de petits gestes : meme heure au coucher, pas d'ecran avant de dormir, peu de cafe apres 15h.",
+        "darija": "الجسم والمزاج مرتبطين: إلا ما نعستش مزيان، التوتر كيزيد، والتوتر كيخليك ما تنعسش. نكسرو الدائرة بعادات صغيرة: نفس الساعة ديال النوم، بلا تليفون قبل النوم، القهوة قبل 15h.",
+        "ar": "النوم والمزاج مرتبطان: قلة النوم تزيد التوتر، والتوتر يمنع النوم. تُكسر الدائرة بعادات بسيطة."
+      },
+      "action": {
+        "fr": "Fais le check-in chaque jour : Saha suit l'evolution avec toi.",
+        "darija": "دير التشيك-إن كل نهار: سهّا كتتبع معاك كيفاش كتقها.",
+        "ar": "املأ المتابعة اليومية وسيتم تتبع التطور معك."
+      }
+    }
+  ]
+}

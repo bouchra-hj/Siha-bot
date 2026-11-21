@@ -2,17 +2,36 @@
 {% block content %}
 <section class="card welcome">
   <svg class="saha-lg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><circle cx="35" cy="42" r="7" fill="#0284c7"/><circle cx="65" cy="42" r="7" fill="#0284c7"/><path d="M30 60 q20 18 40 0" stroke="#f472b6" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="5" fill="#f472b6"/></svg>
-  <h1>{{ T('Salam,','سلام,','مرحباً،') }} {{ user.full_name }} 👋</h1>
+  <h1>{{ T('Salam,','سلام,','مرحباً،') }} {{ display_name or user.full_name }} 👋</h1>
   <p class="lead">{{ T('Kifach bghiti t-hder m3aya lyoum?','كيفاش بغيتي تهضرو معايا اليوم؟','كيف تريد التواصل معي اليوم؟') }}</p>
   <div class="modes">
     <a class="mode-tile" href="{{ url_for('patient_chat', mode='call') }}"><span class="ico">📞</span><b>{{ T('Appel vocal','مكالمة صوتية','مكالمة صوتية') }}</b><small>{{ T('Saha répond à voix haute','سها كتجاوب بصوتها','سها تجيب بصوتها') }}</small></a>
     <a class="mode-tile" href="{{ url_for('patient_chat', mode='audio_messages') }}"><span class="ico">🎙️</span><b>{{ T('Messages vocaux','رسائل صوتية','رسائل صوتية') }}</b><small>{{ T('Va-et-vient de voix','صوتين وصوت جواب','أصوات ذهاباً وإياباً') }}</small></a>
     <a class="mode-tile" href="{{ url_for('patient_chat', mode='text') }}"><span class="ico">✍️</span><b>{{ T('Écrire','الكتابة','الكتابة') }}</b><small>{{ T('اكتب اللي كتحس به','اكتب اللي كتحس به','اكتب ما تشعر به') }}</small></a>
   </div>
+{% if waiting and waiting[0] %}
+  <div class="card-inset wait-card">
+    <b>⏳ {{ T('Salle d attente virtuelle','قاعة الانتظار الافتراضية','قاعة الانتظار الافتراضية') }} :</b>
+    {{ T('position','بلاصتك','مركزك') }} <b>#{{ waiting[0] }}</b>/{{ waiting[1] }}
+    <small>· {{ T('les cas urgents passent devant — si ton etat se degrade, tu avances automatiquement et le docteur est alerte','الحالات المستعجلة كتتقدم — إلا تدهورت الحالة كتتقدم أوتوماتيكيا والطبيب كيتنبه','الحالات المستعجلة تمرّ أولاً — إذا تدهورت حالتك تتقدم تلقائياً ويُنبّه الطبيب') }}</small>
+  </div>
+  {% endif %}
+  {% set rem_pending = reminders|selectattr('done','equalto',false)|list|length %}
+  {% if rem_pending %}
+  <div class="card-inset wait-card">⏰ {{ rem_pending }} {{ T('rappel(s) du jour a faire','تذكير خاصو يتدار دابا','تذكير اليوم المتبقي') }} — <a href="{{ url_for('patient_reminders') }}">{{ T('voir','شوف','عرض') }}</a></div>
+  {% endif %}
   <div class="mini-links">
     <a href="{{ url_for('checkin') }}">📅 {{ T('Check-in quotidien','المتابعة اليومية','المتابعة اليومية') }}</a>
     · <a href="{{ url_for('emergencies') }}">🚨 {{ T('Urgences','المستعجل','المستعجل') }}</a>
-    · <a href="{{ url_for('patient_doctors') }}">🩺 {{ T('Médecins de ma ville','أطباء المدينة ديالي','أطباء مدينتي') }}</a>
+    · <a href="{{ url_for('patient_doctors') }}">🧺 {{ T('Médecins de ma ville','أطباء المدينة ديالي','أطباء مدينتي') }}</a>
+    · <a href="{{ url_for('structures') }}">🏥 {{ T('Structures','المراكز','المراكز') }}</a>
+    · <a href="{{ url_for('capsules') }}">🎧 {{ T('Capsules','الكبسولات','الكبسولات') }}</a>
+    · <a href="{{ url_for('exercices') }}">🫁 {{ T('Exercices','التمارين','التمارين') }}</a>
+    · <a href="{{ url_for('safety_plan') }}">🛟 {{ T('Plan de securite','خطة الأمان','خطة الأمان') }}</a>
+    · <a href="{{ url_for('patient_reminders') }}">⏰ {{ T('Rappels','التذكيرات','التذكيرات') }}</a>
+    · <a href="{{ url_for('patient_messages') }}">💬 {{ T('Messages au docteur','الرسائل مع الطبيب','الرسائل مع الطبيب') }}{% if unread %} ({{ unread }}){% endif %}</a>
+    · <a href="{{ url_for('app_lock') }}">🔒 {{ T('Mode discret','الوضع السري','الوضع السري') }}</a>
+    · <a href="https://meet.jit.si/Sahabot-{{ user.dossier_number }}-{{ user.linked_doctor }}" target="_blank">🎥 {{ T('Teleconsultation','جلسة فيديو','جلسة فيديو') }}</a>
   </div>
 </section>
 {% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>🛟 {{ T('Mon plan de sécurité','خطة الأمان ديالي','خطة أماني') }}</h1>
+  <p class="lead">{{ T('Écrite avec Saha, elle reste prête avec un seul bouton.','كتبتيها مع سهّا، وتبقى جاهزة بزر واحد.','كُتبت مع سهى وتبقى جاهزة بزر واحد.') }}</p>
+  <form method="post" class="card-inset">
+    <label>{{ T('Ce qui me fait mal (signes que ca va pas)','شنو كيبين أن راها ماشي مزيانة','ما يدل على أنني لست بخير') }}</label>
+    <input name="signals" value="{{ plan.signals if plan else '' }}" placeholder="{{ T('ex: je ne dors plus, j ai envie de m isoler','مثال: ما كنرقدش، بغييت نبقى بوحدي','مثال: لا أنام، أريد العزلة') }}" required>
+    <label>{{ T('Ce qui me calme','شنو كيهدنني','ما يُطمئنني') }}</label>
+    <input name="calming" value="{{ plan.calming if plan else '' }}" placeholder="{{ T('ex: la respiration 4-7-8, ecouter l ean','مثال: التنفّس 4-7-8، السمع ديال الأناشيد','مثال: تمرين 4-7-8، الاستماع') }}" required>
+    <label>{{ T('Personne de confiance à appeler','شخص واثق في نعيطيه','شخص ثقة للاتصال') }}</label>
+    <input name="person" value="{{ plan.person if plan else '' }}" placeholder="{{ T('ex: mon frere Karim','مثال: خويا كريم','مثال: أخي كريم') }}" required>
+    <label>{{ T('Son numero','الرقم ديالو','رقمه') }}</label>
+    <input name="phone" value="{{ plan.phone if plan else '' }}" placeholder="06 ..." required>
+    <button class="btn btn-sky" type="submit">💾 {{ T('Enregistrer mon plan','سجّل الخطة','حفظ الخطة') }}</button>
+  </form>
+  {% if plan %}
+  <div class="card-inset" style="margin-top:12px">
+    <b>✅ {{ T('Plan prêt — gardé en lieu sûr (et secret)','الخطة جاهزة — محفوظة ومناصة','الخطة جاهزة — محفوظة وسرية') }}</b><br>
+    🚨 {{ T('Signals','العلامات','العلامات') }}: {{ plan.signals }}<br>
+    🌿 {{ T('Calming','التهدئة','التهدئة') }}: {{ plan.calming }}<br>
+    ☎️ {{ plan.person }} — {{ plan.phone }}
+  </div>
+  {% endif %}
+  <div class="mini-links">🚨 <a href="{{ url_for('emergencies') }}">{{ T('Numéros d urgence','الأرقام ديال المستعجل','أرقام الطوارئ') }}</a>
+   · <a href="{{ url_for('exercices') }}">🎧 {{ T('Exercices calming','تمارين التهدئة','تمارين تهدئة') }}</a></div>
+</section>
+{% endblock %}
