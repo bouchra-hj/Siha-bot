@@ -381,6 +381,12 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/ping")
+def ping():
+    """Keep-alive (cron-job.org) : reponse ultra-legere qui reveille la machine."""
+    return jsonify({"ok": True, "service": "SAHABOT Clinical", "time": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()})
+
+
 @app.route("/lang/<code>")
 def set_lang(code: str):
     if code in LANG_ORDER:
