@@ -6,6 +6,7 @@
 <title>SAHABOT Clinical — Saha</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%2338bdf8'/><circle cx='35' cy='42' r='7' fill='white'/><circle cx='65' cy='42' r='7' fill='white'/><path d='M32 62 q18 16 36 0' stroke='white' stroke-width='6' fill='none' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='anim.css') }}">
 </head>
 <body>
 <header class="topbar">
@@ -52,5 +53,6 @@
   <span>{{ clinical.privacy.law }}</span>
 </footer>
 {% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='anim.js') }}"></script>
 </body>
 </html>

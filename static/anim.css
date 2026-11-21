@@ -1,0 +1,152 @@
+/* SAHABOT — animations & micro-interactions (calmes, rassurantes) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- fond vivant : blobs cieux doux ---- */
+body::before, body::after {
+  content: ""; position: fixed; z-index: -1; border-radius: 50%;
+  filter: blur(60px); opacity: .55; pointer-events: none;
+}
+body::before {
+  width: 46vw; height: 46vw; background: radial-gradient(circle, #bae6fd, transparent 70%);
+  top: -14vw; inset-inline-start: -10vw; animation: drift1 18s ease-in-out infinite alternate;
+}
+body::after {
+  width: 40vw; height: 40vw; background: radial-gradient(circle, #fbcfe8, transparent 70%);
+  bottom: -12vw; inset-inline-end: -8vw; animation: drift2 22s ease-in-out infinite alternate;
+}
+@keyframes drift1 { to { transform: translate(6vw, 4vh) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(-5vw, -5vh) scale(1.08); } }
+
+/* ---- entree des cartes : apparition en cascade au scroll ---- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.8,.3,1); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ---- Saha respire / flotte ---- */
+.saha { animation: saha-breathe 3.4s ease-in-out infinite; }
+.brand:hover .saha { animation: saha-wiggle .5s ease; }
+@keyframes saha-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.04); }
+}
+@keyframes saha-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); }
+}
+.hero-saha { animation: saha-float 4s ease-in-out infinite; }
+@keyframes saha-float { 50% { transform: translateY(-10px); } }
+/* le coeur de Saha bat */
+.hero-saha circle:last-child, .saha circle:last-child {
+  transform-origin: 50px 22px; animation: heart 2.4s ease-in-out infinite;
+}
+@keyframes heart { 0%, 100% { transform: scale(1); } 12%, 24% { transform: scale(1.45); } 18% { transform: scale(1.05); } }
+
+/* ---- boutons : levée + ripple + appui ---- */
+.btn { position: relative; overflow: hidden; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(2,132,199,.22); }
+.btn:active { transform: translateY(0) scale(.96); }
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(255,255,255,.55); transform: scale(0);
+  animation: ripple .55s ease-out forwards;
+}
+@keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
+
+/* ---- tuiles des 3 modes : respiration alternee + icone qui salue ---- */
+.mode-tile { position: relative; overflow: hidden; }
+.mode-tile { animation: tile-bob 5s ease-in-out infinite; }
+.mode-tile:nth-child(2) { animation-delay: .6s; }
+.mode-tile:nth-child(3) { animation-delay: 1.2s; }
+@keyframes tile-bob { 50% { transform: translateY(-5px); } }
+.mode-tile .ico { display: inline-block; transition: .25s; }
+.mode-tile:hover .ico { transform: scale(1.25) rotate(-6deg); }
+.mode-tile::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  transform: translateX(-120%); transition: none;
+}
+.mode-tile:hover::after { animation: sheen .8s ease forwards; }
+@keyframes sheen { to { transform: translateX(120%); } }
+
+/* ---- chat : bulles glissent, avatar pense ---- */
+.bubble { animation: bubble-in .3s cubic-bezier(.2,.9,.3,1.4) both; }
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(10px) scale(.95); }
+  to { opacity: 1; transform: none; }
+}
+.bubble.bot { transform-origin: left bottom; }
+.bubble.user { transform-origin: right bottom; }
+.chat-head.saha-thinking .saha-lg { animation: think 1s ease-in-out infinite; }
+@keyframes think { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(-6deg) translateY(-3px); } }
+
+/* ---- microinde urgence ---- */
+.urgency-badge { animation: badge-in .5s cubic-bezier(.2,.9,.3,1.5) both; }
+.u-red { animation: badge-in .5s both, alarm-pulse 1.2s 0.6s infinite; }
+@keyframes badge-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes alarm-pulse { 50% { box-shadow: 0 0 0 8px rgba(239,68,68,.25); } }
+
+/* ---- graphique d'humeur : les barres poussent ---- */
+.bar { animation: grow-bar .9s cubic-bezier(.2,.8,.3,1.15) both; transform-origin: bottom; }
+@keyframes grow-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bar-col { transition: .2s; }
+.bar-col:hover { transform: translateY(-3px); }
+.bar-col:hover .bar { filter: brightness(1.12); }
+
+/* ---- sliders (check-in) ---- */
+input[type=range] {
+  -webkit-appearance: none; appearance: none; height: 14px; border: none;
+  background: linear-gradient(90deg, #fbcfe8, #bae6fd); border-radius: 99px; padding: 0;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 26px;
+  border-radius: 50%; background: #fff; border: 4px solid var(--sky);
+  box-shadow: 0 2px 8px rgba(2,132,199,.25); cursor: grab; transition: transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type=range]::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  border: 4px solid var(--sky); cursor: grab;
+}
+
+/* ---- avatars patient & medecins ---- */
+.avatar { transition: .2s; }
+.doctor-row:hover .avatar, .patient-row:hover .avatar { transform: scale(1.1) rotate(-4deg); background: var(--sky); color: #fff; }
+.doctor-row, .patient-row { transition: .18s; border-radius: 14px; }
+.doctor-row:hover { background: #f0f9ff; transform: translateX(4px); }
+.patient-row:hover { background: #f0f9ff; }
+
+/* ---- ok-box : succes + confettis ---- */
+.ok-box { animation: ok-pop .5s cubic-bezier(.2,.9,.3,1.6) both; }
+@keyframes ok-pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.confetti {
+  position: fixed; top: -20px; z-index: 99; font-size: 1.2rem; pointer-events: none;
+  animation: conf-fall linear forwards;
+}
+@keyframes conf-fall {
+  to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* ---- nav : soulignement anime ---- */
+.nav a { position: relative; transition: color .2s; }
+.nav a::after {
+  content: ""; position: absolute; bottom: -4px; inset-inline-start: 0;
+  width: 0; height: 2px; background: var(--pink); border-radius: 2px; transition: width .25s ease;
+}
+.nav a:hover::after, .nav a.on::after { width: 100%; }
+.nav a:hover { color: var(--sky-d); }
+
+/* ---- cartes : levee au survol ---- */
+.card { transition: box-shadow .25s ease, transform .25s ease; }
+.card:hover { box-shadow: 0 10px 32px rgba(2,132,199,.13); }
+
+/* ---- stats : compteur visible ---- */
+.stat b { display: inline-block; }
+
+/* ---- impression (PDF) : rien qui bouge, rien qui flotte ---- */
+@media print {
+  body::before, body::after { display: none !important; }
+  .confetti, .ripple { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .bar { animation: none !important; }
+}
