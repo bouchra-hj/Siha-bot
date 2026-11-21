@@ -1,0 +1,200 @@
+{
+  "version": "1.0.0",
+  "_note": "Arborescence de questions de depistage sante mentale : chaque question depend de la reponse precedente (comme une anamnese reelle). Les mots-cles des branches sont compares au texte normalise du patient (darija arabizi/script arabe/francais).",
+  "trees": {
+    "mh_depression": {
+      "start": "cause",
+      "nodes": {
+        "cause": {
+          "q": {
+            "darija": "شكرا ليك على الثقة. هاد الحس ديال الصقيل... واش وقع ليك شي حاجة فالحياة ديالك جابتوه (فقد، مشاكل، ضغوط)؟ ولا جا هاد الشعور بلا سبب واضح؟",
+            "ar": "شكرا على ثقتك. هل سبب حدث معين في حياتك هذه الحالة (فقد، مشاكل، ضغوط)؟ أم جاء هذا الشعور دون سبب واضح؟",
+            "fr": "Merci de me le dire. Y a-t-il eu un evenement dans votre vie qui l'a declenche (perte, problemes, pressions) ? Ou ce sentiment est-il venu sans raison claire ?"
+          },
+          "branches": [
+            {"any": ["خسرت", "مات", "وفى", "وفا", "لفقذ", "الفقذ", "معزة", "عازة", "مقبرة", "حداد", "perte", "deces", "mort", " drowned"], "next": "grief", "ack": {"darija": "الله يعوّضك الخير. الفقد عندو الثقل ديالو بزاف، وحسنو حقيقي.", "ar": "الله يعوضك الخير. الفقد ثقيل جدا، ومشاعرك حقيقية.", "fr": "Je suis desole. Une perte pese tres lourd, et ce que vous ressentez est reel."}},
+            {"any": ["المشكل", "مشكل", "مشاكل", "الفامي", "الفاميلة", "الزوج", "يزوج", "طلاق", "مطلقة", "والد", "فامي", "famille", "mariage", "divorce", "probleme", "marital"], "next": "family", "ack": {"darija": "المشاكل ديال الدار كيحملو غير معاهم حجرة، وحنا كنعاودو نتحملو حتى الليل. فهمتك.", "ar": "مشاكل المنزل تختلف حروفها، وفهم وضعك تماما.", "fr": "Les soucis familiaux pesent lourd. Je comprends mieux maintenant."}},
+            {"any": ["خدمة", "الخدمة", "قراية", "دراسة", "امتحان", "نتائج", "فشل", "travail", "etudes", "examen", "echec", "job"], "next": "work", "ack": {"darija": "الضغط ديال الخدمة ولا القراية كيتهدّم منه بزاف ديال الناس وماشي سوء نيتك.", "ar": "ضغط العمل أو الدراسة يثقل الكثيرين، وليس ضعفا منك.", "fr": "La pression du travail ou des etudes est lourde pour beaucoup — ce n'est pas une faiblesse."}},
+            {"any": ["بلا سبب", "معرفتش", "أعرفتش", "أعرفش", "حتى سبب", "واقيلا", "ma3reftch", "ma n3refch", "sans raison", "sais pas", "aucune"], "next": "duration", "ack": {"darija": "واخا، وحتى إلا ما كاينش سبب واضح، الحس ديالك حقيقي وخصو يتفهم.", "ar": "حسنا، وحتى دون سبب واضح، مشاعرك حقيقية وتستحق أن تُفهم.", "fr": "Tres bien. Meme sans raison apparente, ce que vous ressentez est reel et merite d'etre compris."}},
+            {"default": true, "next": "duration", "ack": {"darija": "فهمتك. باش نفهم أحسن الحالة...", "ar": "فهمتك. لكي أفهم حالتك بشكل أفضل...", "fr": "Je comprends. Pour mieux saisir votre situation..."}}
+          ]
+        },
+        "grief": {
+          "q": {
+            "darija": "من وقتاش وهاد الحس كيدوم من بعد الداويا؟ + من وقتاش فقدت داك الشخص؟ واش الأثر ولّى كياخد أعمدة أسبوعين أو أكثر؟",
+            "ar": "منذ متى شعرت بذلك بعد الخسارة؟ وهل استمر التأثر أكثر من أسبوعين؟",
+            "fr": "Depuis combien de temps ce sentiment dure-t-il apres cette perte ? Est-ce que depuis plus de deux semaines il vous empeche de fonctionner ?"
+          },
+          "branches": [
+            {"any": ["أسبوعين", "simanin", "2", "شهر", "شهرين", "mois", "أن", "ans", "عام", "3am"], "next": "sleep", "ack": {"darija": "هاد المدة كتقسم بين التمحيّل الطبيعي والشي حاجة كتستاهل المتابعة. نكمّلو معايا ويّاه.", "ar": "هذه المدة تفصل بين الحزن الطبيعي والمسالة التي تستحق المتابعة. دعنا نكمل.", "fr": "Cette duree fait la difference entre deuil normal et quelque chose a suivre. Continuons."}},
+            {"default": true, "next": "sleep", "ack": {"darija": "طيب، بدر مبكر للنطاش الشخصي، ولكن غادي نكملو معايا باش نفهمو الأثر.", "ar": "حسنا، من مبكر باكر للتشخيص، لكن دعنا نفهم الأثر.", "fr": "D'accord, encore tot pour un bilan, mais voyons l'impact."}}
+          ]
+        },
+        "family": {
+          "q": {
+            "darija": "هاد المشكل ديال الدار... واش مازال مستمر دابا فكولشي نهر، ولا كا فالخلفية؟",
+            "ar": "مشكلة المنزل هذه: هل ما زالت مستمرة كل يوم، أم قصيمة في الخلفية؟",
+            "fr": "Ce probleme familial : est-il encore tres present au quotidien, ou plutot en arriere-plan ?"
+          },
+          "branches": [
+            {"default": true, "next": "duration"}
+          ]
+        },
+        "work": {
+          "q": {
+            "darija": "صلني فنقطة: واش وصلتي للوقت اللي كتباني حتى تمشي للخدمة ولا للافترنال أصلا؟",
+            "ar": "دعنك سؤال مباشر: هل وصلت إلى درجة لا ترغب حتى بالذهاب للعمل أو للجامعة؟",
+            "fr": "Question directe : en etes-vous arrive au point de ne plus vouloir aller au travail ni aux cours ?"
+          },
+          "branches": [
+            {"default": true, "next": "duration"}
+          ]
+        },
+        "duration": {
+          "q": {
+            "darija": "من وقتاش وهاد الحال كيدوم؟ أسبوعين أو أكثر، ولا أقل من هادشي؟",
+            "ar": "منذ متى تدوم هذه الحالة؟ أكثر من أسبوعين أم أقل؟",
+            "fr": "Depuis combien de temps cela dure-t-il ? Plus de deux semaines, ou moins ?"
+          },
+          "branches": [
+            {"any": ["أسبوعين", "مسبوقين", "simanin", "2", "شهر", "شهرين", "mois", "أن", "ans", "عام", "3am", "عوام", "سنواس"], "next": "sleep", "ack": {"darija": "طيب، هادي مدة كتستاهل ناخد فكرة كاملة ديال الأثر ديالها.", "ar": "حسنا، هذه مدة تستحق أن نأخذ صورة كاملة عن أثرها.", "fr": "Tres bien, c'est une duree qui merite qu'on fasse le tour complet."}},
+            {"any": ["نهار", "نهارين", "يوم", "يومين", "youm", "jour", "journee", "jourse", "دابا", "عيد"], "next": "sleep", "ack": {"darija": "مازال بدر مبكر للنطاش الشخصي، ولكن نكمّلو النظرة على الأثر بلا هم.", "ar": "ما زال من مبكر باكر للتشخيص فقط، لكن دعنا نفهم الأثر وراحتك.", "fr": "Encore tot pour un bilan, mais voyons simplement l'impact, pas d'inquietude."}},
+            {"default": true, "next": "sleep", "ack": {"darija": "واخا.", "ar": "حسنا.", "fr": "D'accord."}}
+          ]
+        },
+        "sleep": {
+          "q": {
+            "darija": "وريّنّي كيفاش الرقّادة ديالك: كترقد مزيان، ما كتشوفش الحفو ولا كتحوف كيقبس، ولا كترقد فوق ما يلزم؟",
+            "ar": "دعنني أوصف لك: هل تنام جيدا، أو تختل مثل نوم متقطع أو أرق، أو تنام أكثر من المطلوب؟",
+            "fr": "Parlez-moi de votre sommeil : dormez-vous bien, ou au contraire mal (insomnie, revels) et de facon excessive ?"
+          },
+          "branches": [
+            {"any": ["ما كنرقدش", "كنرقد ما كان", "كنفيق", "اسيونمي", "insomnie", "نفقد", "فويق", "كنقدي", "hafou", "حفو", "ما كتشوفش الحفو", "كنفييق"], "next": "appetite", "ack": {"darija": "الرقّادة اللي كتمشي هكا زيادة كتزيد الشطر آخر. فهمتك.", "ar": "نوم محبط يزيده الشعور سيئا. أفهم ذلك.", "fr": "Un mauvais sommeil aggrave beaucoup de choses. Je comprends."}},
+            {"any": ["كنرقد بزاف", "كنقعد فالفراش", "نوم طويل", "دور بزاف", "dors beaucoup", "كنظل كنرقد"], "next": "appetite", "ack": {"darija": "هاد الرغبة فالرقّادة الطويلة كتعني شي حاجة، ونظرها", "ar": "هذه الرغبة في طول النوم ليها معنى، ومقرونة فما بعدها.", "fr": "Cette envie de dormir beaucoup a un sens, voyons la suite."}},
+            {"default": true, "next": "appetite"}
+          ]
+        },
+        "appetite": {
+          "q": {
+            "darija": "وريّنّي الأكل: شهيتك نقصت، ولا كتاكل بزاف من قبل، ولا قاع ما تبدلش؟",
+            "ar": "وعن الأكل: هل نقصت شهيتك، أو أكلت أكثر من السابق، أو لم يتحكل شيئا؟",
+            "fr": "Et l'alimentation : appétit diminue, manger plus qu'avant, ou rien n'a change ?"
+          },
+          "branches": [
+            {"default": true, "next": "interest"}
+          ]
+        },
+        "interest": {
+          "q": {
+            "darija": "الحوايج اللي كنتي كتبضحك فيهم قبل — كتلقا مع الأصحاب، شي هواية — واش عاد كيعجبوك، ولا ما بقاو فيك بخير؟",
+            "ar": "الأمور التي كانت تسرّك قبل — اللقاء مع الأصدقاء، هواية ما — هل ما زالت تعجبك، أم فقدت متعتها؟",
+            "fr": "Les choses qui vous faisaient plaisir avant — voir des amis, une activité — vous font-elles toujours du bien, ou c'est comme si le plus n'y etait plus ?"
+          },
+          "branches": [
+            {"default": true, "next": "energy"}
+          ]
+        },
+        "energy": {
+          "q": {
+            "darija": "وريّنّي الطاقة: كتقعد غالبا متمدّد فيلاراش، كثقل حتّى تجلس، ولا كنبقى عندي قوة النهار؟",
+            "ar": "وعن الطاقة: هل بقيت ممدودا في السرير، ثقيل حتى للجلوس، أو استقبلت طاقتك؟",
+            "fr": "Et l'energie : reste-t-vous allonge(e), epuise(e), ou gardez-vous vos forces dans la journee ?"
+          },
+          "branches": [
+            {"default": true, "next": "agenda"}
+          ]
+        },
+        "agenda": {
+          "q": {
+            "darija": "وريّنّي الأثر: واش هادشي كيضرب فخدمتك ولا فقرايتك؟ التركيز كتطيح، كتأجيل المهام، ولا مازال كتحصل على المسعى ديال الكلشي؟",
+            "ar": "وعن الأثر: هل يؤثر هذا على عملك أو دراستك؟ يضعف تركيزك، تأجيل المهام، أم لا يزالك تتدار ما يجب؟",
+            "fr": "Et l'impact : cela affecte-t-il votre travail ou vos etudes ? Concentration qui chute, taches reportees, ou vous gere encore tout ?"
+          },
+          "branches": [
+            {"default": true, "next": "agenda2"}
+          ]
+        },
+        "agenda2": {
+          "q": {
+            "darija": "وريّنّي وحدة مهمة: واش كاين شي حد معاك هاد الفترة تستحسن معاه هدر — شي حد كتثق فيه؟",
+            "ar": "وهنا سؤال مهم: هل هناك من تحسب معه في هذه الفترة — شخص تثق به؟",
+            "fr": "Une derniere chose importante : avez-vous quelqu'un avec qui discuuter en ce moment — une personne de confiance ?"
+          },
+          "branches": [
+            {"default": true, "next": null}
+          ]
+        }
+      }
+    },
+    "mh_anxiety": {
+      "start": "onset",
+      "nodes": {
+        "onset": {
+          "q": {
+            "darija": "هاد القلق ولا المعرفة اللي كتحس بيه: كيجيك بلا حتى سبب، ولا كيبان فمواقف خاصّة (خدمة، قراية، المواصلات، الناس...)؟",
+            "ar": "هذا القلق الذي تشعر به: هل يجئ دون سبب واضح، أم يظهر في مواقف خاصة (عمل، دراسة، مواصلات، جمعك بالسكان...)؟",
+            "fr": "Cette angoisse que vous ressentez : vient-elle sans raison, ou dans des situations particulierement difficiles (travail, transport, foule...) ?"
+          },
+          "branches": [
+            {"any": ["بلا سبب", "معرفتش", "أعرفتش", "أعرفش", "حتى سبب", "ما نفهمش", "ma3reftch", "ma n3refch", "sans raison", "sais pas", "دوما", "دوّما"], "next": "agenda", "ack": {"darija": "فهمك، هاد النسب كيهدّم بزاف ديال الناس وماش يسر هو من إهمال أو شخصية ضعيفة. فهمتك.", "ar": "أفهمك، هذا الملّ يثقل الكثيرين وليس إقلاعا عن شخصية ضعيفة. أفهمك.", "fr": "Je comprends, ce type d'angoisse accable beaucoup de gens et ne signifie pas une faiblesse."}},
+            {"any": ["خدمة", "الخدمة", "قراية", "دراسة", "امتحان", "المواصلات", "الزحام", "الناس", "travail", "etudes", "examen", "transport", "foule", "الاسواق"], "next": "agenda", "ack": {"darija": "طيب، على الأقل الحد المسمى للمسعى ليك ما كاينش، وذاك النظر تفهمو.", "ar": "حسنا، على الأقل موقف المجيب واضح، وسفاهم ليه.", "fr": "Bien, au moins la situation d'abord est claire, on va voir la suite."}},
+            {"default": true, "next": "agenda", "ack": {"darija": "فهمتك.", "ar": "فهمتك.", "fr": "Je comprends."}}
+          ]
+        },
+        "agenda": {
+          "q": {
+            "darija": "وريّنّي النوبة: واش جرت ليك مرة مفاجئة، القلب بدا كيناقش بقوة، تعرقت، وحسّيتي تنفّاس صعب؟",
+            "ar": "دعنني السؤال عن نوبة سابقًا: هل حدثت لك لحظة مفاجئة، قلب يسرع بقوة، تعرق، تنفس صعب؟",
+            "fr": "Parlons des crises : avez-vous eu une fois une survenue soudaine, coeur qui bat tres fort, sueurs, souffle difficile ?"
+          },
+          "branches": [
+            {"any": ["أي", "ايه", "إيه", "نعم", "ايوه", "بصح", "أه", "oui", "بصح", "أه", "ويّاه", "بصح"], "next": "since", "ack": {"darija": "داك النوع نسميوه نوبة هلع — القدر كيعرفو وماشي خلاصة أو حدث خطير. نكمّلو معايا.", "ar": "ذلك النوع نسمّيه نوبة هلع — إنه شائع ويعالج بنتجا. دعنا نكمل.", "fr": "Cela s'appelle une crise d'angoisse — c'est banal et cela se soigne bien. Continuons."}},
+            {"default": true, "next": "since", "ack": {"darija": "طيب.", "ar": "حسنا.", "fr": "D'accord."}}
+          ]
+        },
+        "since": {
+          "q": {
+            "darija": "من وقتاش وهاد الأتوني ديال القلق كيدوم؟ نش، شهور، ولا سنين؟",
+            "ar": "منذ متى يدوم هذا القلق النفسي؟ أيام، شهور أم سنوات؟",
+            "fr": "Depuis combien de temps cette tension dure-t-elle ? Semaines, mois, annees ?"
+          },
+          "branches": [
+            {"any": ["شهر", "شهرين", "mois", "أن", "ans", "عام", "3am", "عوام", "سنواس"], "next": "agenda2", "ack": {"darija": "هاد المدة كتقسم التمحيّل الطبيعي والمتابعة... نكملو معايا ويّاه.", "ar": "هذه المدة تفصل بين الحزن الطبيعي والمتابعة... دعنا نكمل.", "fr": "Cette duree fait la difference... Continuons."}},
+            {"default": true, "next": "agenda2", "ack": {"darija": "طيب.", "ar": "حسنا.", "fr": "Bien."}}
+          ]
+        },
+        "agenda2": {
+          "q": {
+            "darija": "وريّنّي الجسم: كتحس بالعضال مشدود، الحلق كيقبس، ولا المعدة كتقلق من الأتوني؟",
+            "ar": "وعن الجسد: هل تشعر بالعضلات مشدودة، الحلق منسدل، أو المعدة مضطربة بسبب التوتر؟",
+            "fr": "Et le corps : muscles tendus, gorge serree, estomac trouble quand l'inquietude monte ?"
+          },
+          "branches": [
+            {"default": true, "next": "agenda3"}
+          ]
+        },
+        "agenda3": {
+          "q": {
+            "darija": "وريّنّي الأثر: واش هاد القلق كيمنعك تنام ولا تمشي للخدمة ولا للافترنال؟ كتيقل النهار ديالك؟",
+            "ar": "وعن الأثر: هل يمنعك هذا القلق من النوم، من العمل أو الجامعة؟ يقلّل يvaryمك؟",
+            "fr": "Et l'impact : cela vous empeche de dormir, d'aller travailler ou etudier ? Ca alourdit vos journees ?"
+          },
+          "branches": [
+            {"any": ["أي", "ايه", "إيه", "نعم", "ايوه", "ويّاه", "بصح", "أه", "oui", "يعني"], "next": "agenda4", "ack": {"darija": "هاد الشكل كيهدّم فجودة الحياة، وحقك تسالي رحلة. نكملو معاضا...", "ar": "هذا الشكل يعطل جودة الحياة، وحقك أن تأخذ رحلته. نكمل...", "fr": "Cela roce la qualite de vie, vous avez raison de vouloir une solution. Continuons..."}},
+            {"default": true, "next": "agenda4", "ack": {"darija": "طيب.", "ar": "حسنا.", "fr": "Bien."}}
+          ]
+        },
+        "agenda4": {
+          "q": {
+            "darija": "وريّنّي وحدة مهمة: واش عندك شي حد تستحسن معاه هاد القلق — شي حد كتثق فيه؟",
+            "ar": "وهل هناك شخص يثق به تتحضر معه هذا القلق؟",
+            "fr": "Une derniere chose importante : avez-vous une personne de confiance avec qui en parler ?"
+          },
+          "branches": [
+            {"default": true, "next": null}
+          ]
+        }
+      }
+    }
+  }
+}

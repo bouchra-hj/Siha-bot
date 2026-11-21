@@ -79,16 +79,20 @@ def test_agent_mh_screening_flow(agent):
     r1 = agent.handle_turn(s, "كنحس براسي خانق")
     assert r1["phase"] == "mh_screening"
     assert "mh_depression" in r1["mh_flags"]
-    # reponse a la 1ere question -> 2eme question
-    r2 = agent.handle_turn(s, "اه، كثر من شهر")
-    assert r2["phase"] == "mh_screening"
-    # reponse a la 2eme question -> final
-    r3 = agent.handle_turn(s, "وايه، النوم تبدل عليا")
-    assert r3["phase"] == "briefed"
-    assert "mh_depression" in r3["mh_flags"]
+    # arborescence : la 1ere question demande la CAUSE (comme un medecin)
+    assert ("حاجة" in r1["reply"]) or ("سبب" in r1["reply"])
+    r = r1
+    answers = ["مشاكل فالفامي", "أسبوعين أو أكثر", "ما كنرقدش", "الشهية نقصت",
+               "لا، ما بقاو كيعجبوني", "كنقعد فالفراش", "التتركيز كتطيح", "أي", "صافي"]
+    for a in answers:
+        if r["phase"] == "briefed":
+            break
+        r = agent.handle_turn(s, a)
+    assert r["phase"] == "briefed"
+    assert "mh_depression" in r["mh_flags"]
     # destigma + orientation psychiatre dans la reponse finale
-    assert "جنين" in r3["reply"] or "psychiatre" in r3["reply"]
-    assert "psychiatre" in r3["recommended_specialties"]
+    assert ("جنين" in r["reply"]) or ("psychiatre" in r["reply"])
+    assert "psychiatre" in r["recommended_specialties"]
 
 
 def test_agent_mh_referral_specialties(agent):
