@@ -44,3 +44,23 @@ class DoctorDirectory:
             # filtres -> on ne laisse JAMAIS l'utilisateur sans proposition.
             results = [d for d in self.doctors if not specs or _norm(d.get("specialty")) in specs]
         return results
+
+    def upsert_registered(self, accounts: list[dict]):
+        """Integre les medecins REELS inscrits (comptes) dans l'annuaire :
+        un docteur qui s'inscrit devient trouvable par les patients de sa
+        ville. Les entrees 'registered' sont re-synchronisees a chaque appel."""
+        self.doctors = [d for d in self.doctors if not d.get("registered")]
+        for u in accounts or []:
+            username = (u.get("username") or "").strip()
+            if not username:
+                continue
+            self.doctors.append({
+                "id": u.get("id") or f"DR-{username}",
+                "username": username,
+                "full_name": u.get("full_name") or username,
+                "specialty": u.get("specialty") or "generaliste",
+                "city": u.get("city") or "",
+                "address": "Rendez-vous via SAHABOT (annuaire en ligne)",
+                "phone": u.get("phone") or "via SAHABOT",
+                "registered": True,
+            })

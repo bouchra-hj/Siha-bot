@@ -57,3 +57,21 @@ def test_register_patient_unchanged():
     assert "/app" in r.headers["Location"]
     p = saha_web.USERS_PATIENTS.get("salma.inscription.test")
     assert p is not None and p["linked_doctor"] == "DR-DEMO-001"
+
+
+def test_registered_doctor_appears_in_annuaire():
+    """Un medecin REEL (compte inscrit) devient trouvable par un patient
+de la meme ville dans /app/doctors."""
+    c = saha_web.app.test_client()
+    r = c.post("/register?role=doctor", data={
+        "role": "doctor", "full_name": "Dr Nadia Benali",
+        "username": "dr.annuaire.test", "password": "secret123",
+        "specialty": "psychiatre", "city": "Oujda"}, follow_redirects=False)
+    assert r.status_code == 302
+    # patient inscrit dans la meme ville
+    c.post("/register", data={
+        "full_name": "Yassine Test", "username": "yassine.annuaire.test",
+        "password": "secret123", "city": "Oujda", "age": "28", "sex": "M",
+        "language": "darija"}, follow_redirects=True)
+    html = c.get("/app/doctors").data.decode()
+    assert "Dr Nadia Benali" in html, "le medecin inscrit apparait dans l'annuaire"

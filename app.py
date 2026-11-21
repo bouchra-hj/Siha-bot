@@ -77,7 +77,16 @@ def _persist_stores():
         pass  # la demo continue meme si le disque est en lecture seule
 
 
+def _sync_registered_doctors():
+    """Medecins reels (comptes inscrits) -> annuaire visible par les patients."""
+    try:
+        ENGINE.agent.doctors.upsert_registered(list(USERS_DOCTORS.values()))
+    except Exception:
+        pass  # la demo continue meme si l'annuaire ne se synchronise pas
+
+
 _restore_stores()
+_sync_registered_doctors()
 
 LANG_ORDER = ["fr", "darija", "ar"]
 RTL_LANGS = {"darija", "ar"}
@@ -302,6 +311,7 @@ def register():
             "subscription": {"status": "trial", "days_left": 14},
         }
         _persist_stores()
+        _sync_registered_doctors()  # desormais trouvable dans l'annuaire des patients
         session["uid"], session["role"] = username, "doctor"
         return redirect(url_for("doctor_dash"))
     cities = ["Casablanca", "Rabat", "Marrakech", "Fes", "Agadir", "Tanger", "Oujda", "Meknes"]
