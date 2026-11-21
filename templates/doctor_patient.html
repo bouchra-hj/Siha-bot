@@ -36,6 +36,11 @@
       <small>({{ T('estimé par la conversation — PAS un diagnostic','مقدّر من المحادثة — ماشي تشخيص','مقدّر من المحادثة — ليس تشخيصاً') }})</small>
     </p>
     {% endif %}
+    {% if resume %}
+    <p>🤖 <b>{{ T('Resume IA de la periode (entre 2 consultations)','ملخص IA للفترة (بين جوج استشارات)','ملخص IA للفترة بين جلستين') }} :</b></p>
+    <ul>{% for line in resume %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% endif %}
+    <p class="no-print">🎥 <a class="btn small btn-sky" href="{{ teleconsult }}" target="_blank">{{ T('Ouvrir la teleconsultation (video)','حل جلسة فيديو مع المريض','فتح جلسة فيديو') }}</a></p>
     {% if brief.questions %}
     <p>❓ {{ T('Questions suggérées :','أسئلة مقترحة:','أسئلة مقترحة:') }}</p>
     <ul>{% for q in brief.questions %}<li>{{ q }}</li>{% endfor %}</ul>
@@ -97,6 +102,31 @@
     {% endfor %}
   </table>
   {% endif %}
+
+  {% if messages %}
+  <h3>💬 {{ T('Messagerie (interne a l application)','الرسائل (داخل التطبيق)','الرسائل (داخل التطبيق)') }}</h3>
+  <ul class="notes">{% for m in messages %}<li>{{ '🧑‍⚕️' if m.from == 'doctor' else '🧑' }} {{ m.text }}</li>{% endfor %}</ul>
+  {% endif %}
+  <details class="no-print" style="margin:10px 0">
+    <summary>💬 {{ T('Envoyer un message type au patient','صيفط رسالة جاهزة للمريض','إرسال رسالة جاهزة') }}</summary>
+    <form method="post" action="{{ url_for('doctor_message', pid=p.id) }}" class="inline-form">
+      <select name="canned">
+        {% for m in canned %}<option value="{{ loop.index0 }}">{{ m }}</option>{% endfor %}
+      </select>
+      <input name="text" placeholder="{{ T('ou ecrire un message libre...','ولا كتب رسالة حرة...','أو اكتب رسالة حرة...') }}">
+      <button class="btn small btn-sky" type="submit">➤</button>
+    </form>
+  </details>
+
+  <details class="no-print" style="margin:10px 0">
+    <summary>⏰ {{ T('Ajouter un rappel de traitement (avec accord du patient)','زيد تذكير دواء (بموافقة المريض)','إضافة تذكير دواء بموافقة المريض') }}</summary>
+    <form method="post" action="{{ url_for('doctor_reminder', pid=p.id) }}" class="inline-form">
+      <input name="label" placeholder="{{ T('ex: gouttes du soir','مثال: قطرات الليل','مثال: قطرات الليل') }}" required>
+      <input name="when" placeholder="{{ T('ex: 21h','مثال: 21h','مثال: 21h') }}">
+      <label><input type="checkbox" name="consent" value="yes" required> ✓ {{ T('accord du patient','بموافقة المريض','موافقة المريض') }}</label>
+      <button class="btn small btn-sky" type="submit">➕</button>
+    </form>
+  </details>
 
   <h3>📝 {{ T('Notes privées du médecin','ملاحظات الطبيب الخاصة','ملاحظات الطبيب الخاصة') }}</h3>
   <ul class="notes">{% for n in p.notes %}<li>{{ n }}</li>

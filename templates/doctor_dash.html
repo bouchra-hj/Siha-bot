@@ -44,4 +44,15 @@
   <p class="card">{{ T('Aucun patient.','مازال ما كاين مرضى.','لا يوجد مرضى.') }}</p>
 {% endfor %}
 </section>
+
+<details class="card no-print">
+  <summary>🗂️ <b>{{ T('Créer un compte secrétaire','صيب حساب السكرتيرة','إنشاء حساب السكرتيرة') }}</b></summary>
+  <form method="post" action="{{ url_for('doctor_secretary') }}" class="stack">
+    <input name="full_name" placeholder="{{ T('Nom complet (ex: Nadia B.)','الاسم كامل (مثلا: نادية ب.)','الاسم الكامل') }}" required>
+    <input name="username" placeholder="{{ T('Identifiant','المعرّف','المعرّف') }}" required>
+    <input name="password" type="password" minlength="6" placeholder="{{ T('Mot de passe (6+ caractères)','كلمة السر (6+ حروف)','كلمة السر (6+ حروف)') }}" required>
+    <small>⚖️ {{ T('La secrétaire voit seulement les noms et les rendez-vous — jamais les données médicales.','السكرتيرة تشوف غير الأسماء والمواعيد — شحال من بيانات طبية.','السكرتيرة تشوف فقط الأسماء والمواعيد — دون أي بيانات طبية.') }}</small>
+    <button class="btn btn-sky" type="submit">✅ {{ T('Créer le compte','صيّب الحساب','أنشئ الحساب') }}</button>
+  </form>
+</details>
 {% endblock %}

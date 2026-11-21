@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card lock-card">
+  <svg class="saha-lg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><circle cx="35" cy="42" r="7" fill="#0284c7"/><circle cx="65" cy="42" r="7" fill="#0284c7"/><path d="M30 60 q20 18 40 0" stroke="#f472b6" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+  {% if error %}<p class="error">⚠️ {{ error }}</p>{% endif %}
+  {% if has_pin %}
+  <h1>{{ T('SAHA','سهّا','سهى') }}</h1>
+  <p class="lead">{{ T('Espace personnel protege. Ton code ?','الفضاء الشخصي محمي. الكود ديالك؟','الفضاء الشخصي محمي، أدخل الرمز.') }}</p>
+  <form method="post" class="lock-form">
+    <input type="hidden" name="action" value="verify">
+    <input name="code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required autofocus>
+    <button class="btn btn-sky" type="submit">🔓</button>
+  </form>
+  <details style="margin-top:16px">
+    <summary><small>{{ T('Changer / enlever le lock','بدّل ولا حيد القفل','تغيير أو إزالة القفل') }}</small></summary>
+    <form method="post" class="lock-form inline-form">
+      <input type="hidden" name="action" value="remove">
+      <input name="code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="{{ T('ancien code','الكود القديم','الرمز القديم') }}" required>
+      <button class="btn small btn-ghost" type="submit">{{ T('Enlever le verrou','حيد القفل','إزالة القفل') }}</button>
+    </form>
+  </details>
+  {% else %}
+  <h1>🔒 {{ T('Mode discret','الوضع السري','الوضع السري') }}</h1>
+  <p class="lead"><small>{{ T('Mets un code a 4 chiffres : sans lui, personne ne voit ta conversation. Et active l affichage sans nom complet (anti-stigmatisation).','حط كود 4 أرقام: بلا منو حتى واحد ما كيشوف المحادثة ديالك. وفعّل العرض بلا سميتك الكاملة.','ضع رمزاً من 4 أرقام: بدون إظهار أي بيانات، يمكنك أيضاً إخفاء كامل الاسم.') }}</small></p>
+  <form method="post" class="lock-form">
+    <input type="hidden" name="action" value="set">
+    <input name="code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" required>
+    <label><input type="checkbox" name="alias" value="1" checked> {{ T('Cacher le nom complet à l écran','خبّي السميتك الكاملة فالشاشة','إخفاء الاسم الكامل') }}</label>
+    <button class="btn btn-sky" type="submit">🔒 {{ T('Activer le mode discret','فعّل الوضع السري','تشغيل الوضع السري') }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

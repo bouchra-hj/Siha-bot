@@ -16,8 +16,8 @@ import json
 import uuid
 from pathlib import Path
 
-from flask import (Flask, abort, jsonify, redirect, render_template,
-                   request, session, url_for)
+from flask import (Flask, abort, jsonify, make_response, redirect,
+                   render_template, request, session, url_for)
 
 from ai_engine import get_engine
 from app.knowledge.scales import compute_scales
@@ -36,6 +36,8 @@ ENGINE = get_engine()
 USERS_PATIENTS = {u["username"]: dict(u) for u in DATA["users"]["patients"]}
 USERS_DOCTORS = {u["username"]: dict(u) for u in DATA["users"]["doctors"]}
 DEMO_PATIENTS = [dict(p) for p in DATA["demo_patients"]]
+# comptes secretaire (tseir les RDV seulement, jamais les donnees medicales)
+SECRETARIES: dict[str, dict] = {}
 
 # etat web par patient : session moteur, check-ins, consentement, partage
 STATE: dict[str, dict] = {}
@@ -49,6 +51,8 @@ def _restore_stores():
         USERS_PATIENTS[username] = dict(user)
     for username, user in (store.get("doctors") or {}).items():
         USERS_DOCTORS[username] = dict(user)
+    for username, user in (store.get("secretaries") or {}).items():
+        SECRETARIES[username] = dict(user)
     for uid, st in (store.get("states") or {}).items():
         st = dict(st)
         # les sessions du moteur vivent seulement en RAM : on repart d'une
@@ -68,6 +72,7 @@ def _persist_stores():
         save_persisted({
             "patients": USERS_PATIENTS,
             "doctors": USERS_DOCTORS,
+            "secretaries": SECRETARIES,
             "states": STATE,
             "demo_patients": {
                 p["id"]: {k: p[k] for k in ("notes", "alerts", "appointment") if k in p}
@@ -294,12 +299,39 @@ def urgency_badge(text: str) -> str:
     return "GREY"
 
 
+def absence_days(p: dict) -> int | None:
+    """Jours depuis le dernier contact (check-in ou rapport) — alerte abandon."""
+    st = STATE.get(p["id"])
+    chk = (st.get("checkins") if st else None) or p.get("checkins") or []
+    dates = [c.get("date") for c in chk if c.get("date")]
+    if p.get("sent_at"):
+        dates.append(str(p["sent_at"])[:10])
+    if p.get("shared_report") and p["shared_report"].get("sent_at"):
+        dates.append(str(p["shared_report"]["sent_at"])[:10])
+    if not dates:
+        d = p.get("waiting_since_days")
+        return int(d) if d and int(d) >= 5 else None
+    import datetime as _dtx
+    last = max(dates)
+    try:
+        then = _dtx.date.fromisoformat(last[:10])
+        days = (_dtx.datetime.now(_dtx.timezone.utc).date() - then).days
+    except ValueError:
+        return None
+    return days if days >= 5 else None
+
+
 def doctor_alerts(doctor_id: str) -> list[tuple[str, str, str]]:
-    """Centre d'alertes : (patient_id, nom, texte) — plus recente d'abord."""
+    """Centre d'alertes : (patient_id, nom, texte) — plus recente d'abord.
+    Inclut les alertes stockees + les alertes d'abandon calculees."""
     out = []
     for p in doctor_patients(doctor_id):
         for a in p.get("alerts") or []:
             out.append((p["id"], p["full_name"], a))
+        days = absence_days(p)
+        if days:
+            out.append((p["id"], p["full_name"],
+                        "Alerte abandon : plus de check-in depuis " + str(days) + " jours"))
     return list(reversed(out[-24:]))
 
 
@@ -379,11 +411,16 @@ def login():
         username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
         role = request.form.get("role") or "patient"
-        store = USERS_PATIENTS if role == "patient" else USERS_DOCTORS
+        store = USERS_PATIENTS if role == "patient" else (
+            USERS_DOCTORS if role == "doctor" else SECRETARIES)
         user = store.get(username)
         if user and user["password_hash"] == hash_pw(password):
             session["uid"], session["role"] = username, role
-            return redirect(url_for("doctor_dash" if role == "doctor" else "patient_home"))
+            if role == "doctor":
+                return redirect(url_for("doctor_dash"))
+            if role == "secretary":
+                return redirect(url_for("secretary_dash"))
+            return redirect(url_for("patient_home"))
         error = "Identifiants invalides / données incorrectes"
     return render_template("login.html", error=error)
 
@@ -446,15 +483,46 @@ def logout():
 
 
 # ---------------------- patient ----------------------
+# pages accessibles meme quand le verrou discret est active
+PIN_EXEMPT = ("app_lock", "set_lang", "logout", "emergencies", "privacy")
+
+
 def require_patient():
     if session.get("role") != "patient":
         abort(403)
+    st = STATE.get(session.get("uid")) or {}
+    if st.get("pin") and not session.get("pin_ok") \
+            and request.endpoint not in PIN_EXEMPT:
+        # mode discret : ecran neutre sans aucune donnee visible
+        abort(make_response(redirect(url_for("app_lock"))))
 
 
 @app.route("/app")
 def patient_home():
     require_patient()
-    return render_template("welcome.html")
+    st = patient_state(session["uid"])
+    user = current_user()
+    pos, total = None, 0
+    doc_id = user.get("linked_doctor")
+    if st.get("waiting"):
+        pos = waiting_position(doc_id, {"id": session.get("uid") or user["id"]})
+        total = len(doctor_patients(doc_id))
+    display = user["full_name"]
+    if st.get("alias_mode"):
+        parts = display.split()
+        display = (parts[0][:6] + " •") if parts else "•"
+    return render_template("welcome.html", waiting=(pos, total),
+                           display_name=display,
+                           unread=len([m for m in st.get("messages", []) if m["from"] == "doctor"]),
+                           reminders=st.get("reminders", []))
+
+
+def waiting_position(doctor_id: str, patient: dict) -> int | None:
+    """Position dans la salle d'attente virtuelle : les urgentistes devant."""
+    for i, p in enumerate(doctor_patients(doctor_id), 1):
+        if p["id"] == patient["id"]:
+            return i
+    return None
 
 
 @app.route("/app/chat")
@@ -504,6 +572,8 @@ def api_chat():
         }])[-30:]
     st["scales"] = compute_scales(st["evidence"], out.get("duration"),
                                   out.get("crisis"))
+    if out.get("crisis") and st.get("safety_plan"):
+        out["safety_plan"] = st["safety_plan"]
     hist = st.setdefault("scales_history", [])
     import datetime as _dt
     today = _dt.datetime.now(_dt.timezone.utc).date().isoformat()
@@ -534,8 +604,10 @@ def checkin():
     require_patient()
     st = patient_state(session["uid"])
     if request.method == "POST":
+        import datetime as _dt2
         st["checkins"].append({
             "day": len(st["checkins"]) + 1,
+            "date": _dt2.datetime.now(_dt2.timezone.utc).date().isoformat(),
             "mood": int(request.form.get("mood", 3)),
             "sleep": int(request.form.get("sleep", 3)),
             "anxiety": int(request.form.get("anxiety", 2)),
@@ -557,6 +629,150 @@ def patient_doctors():
     specialty = request.args.get("specialty") or None
     items = ENGINE.doctors(city=city or None, specialties=[specialty] if specialty else None)
     return render_template("doctors.html", doctors=items, city=city, specialty=specialty)
+
+
+# ---------------------- V11 : salle d'attente, plan, discret, capsules ----------------------
+
+@app.route("/app/safety-plan", methods=["GET", "POST"])
+def safety_plan():
+    """Plan de securite personnel : ecrit avec Saha, pret en 1 clic."""
+    require_patient()
+    st = patient_state(session["uid"])
+    if request.method == "POST":
+        st["safety_plan"] = {
+            "signals": (request.form.get("signals") or "").strip()[:300],
+            "calming": (request.form.get("calming") or "").strip()[:300],
+            "person": (request.form.get("person") or "").strip()[:100],
+            "phone": (request.form.get("phone") or "").strip()[:30],
+            "updated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        }
+        _persist_stores()
+        return redirect(url_for("safety_plan"))
+    return render_template("safety_plan.html", plan=st.get("safety_plan"),
+                           emergencies=DATA["emergency_numbers"])
+
+
+@app.route("/app/reminders", methods=["GET", "POST"])
+def patient_reminders():
+    """Rappels de traitement / rendez-vous (visibles du medecin SEULEMENT
+    avec l'accord du patient — ici tout reste cote application)."""
+    require_patient()
+    st = patient_state(session["uid"])
+    if request.method == "POST":
+        action = request.form.get("action", "add")
+        rems = st.setdefault("reminders", [])
+        if action == "add":
+            label = (request.form.get("label") or "").strip()[:120]
+            when = (request.form.get("time") or "").strip()[:40]
+            if label:
+                rems.append({"label": label, "when": when, "done": False})
+                _persist_stores()
+        elif action == "toggle":
+            i = int(request.form.get("i", -1))
+            if 0 <= i < len(rems):
+                rems[i]["done"] = not rems[i]["done"]
+                _persist_stores()
+        elif action == "del":
+            i = int(request.form.get("i", -1))
+            if 0 <= i < len(rems):
+                rems.pop(i)
+                _persist_stores()
+        return redirect(url_for("patient_reminders"))
+    return render_template("reminders.html", reminders=st.get("reminders", []))
+
+
+@app.route("/app/messages", methods=["GET", "POST"])
+def patient_messages():
+    """Messagerie securisee (interne a l'application) avec le medecin lie."""
+    require_patient()
+    st = patient_state(session["uid"])
+    user = current_user()
+    if request.method == "POST":
+        text = (request.form.get("text") or "").strip()[:500]
+        if text:
+            st.setdefault("messages", []).append(
+                {"from": "patient", "text": text, "at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()[:16].replace("T", " ")})
+            _persist_stores()
+        return redirect(url_for("patient_messages"))
+    msgs = st.get("messages", [])
+    doctor = USERS_DOCTORS.get(user.get("linked_doctor"), {})
+    return render_template("messages.html", messages=msgs, doctor=doctor)
+
+
+@app.route("/app/capsules")
+def capsules():
+    """Capsules educatives en darija : comprendre sans peur."""
+    require_patient()
+    try:
+        items = json.loads((ROOT / "data" / "capsules.json").read_text(encoding="utf-8"))["capsules"]
+    except Exception:
+        items = []
+    return render_template("capsules.html", capsules=items)
+
+
+@app.route("/app/exercices")
+def exercices():
+    """Exercices audio en darija : respiration, detente, sommeil (voix du navigateur)."""
+    require_patient()
+    return render_template("exercices.html")
+
+
+@app.route("/app/structures")
+def structures():
+    """Annuaire des structures de soins avec type de cout approximatif."""
+    require_patient()
+    user = current_user()
+    try:
+        items = json.loads((ROOT / "data" / "structures.json").read_text(encoding="utf-8"))["structures"]
+    except Exception:
+        items = []
+    city = request.args.get("city") or user.get("city") or ""
+    if city:
+        lcity = city.lower()
+        filtered = [x for x in items if (x.get("city") or "").lower() == lcity]
+        if not filtered:
+            filtered = items
+    else:
+        filtered = items
+    cities = sorted({x.get("city") for x in items if x.get("city")})
+    return render_template("structures.html", structures=filtered, cities=cities, city=city)
+
+
+@app.route("/app/privacy-lock", methods=["GET", "POST"])
+def app_lock():
+    """Mode discret : verrou par code 4 chiffres + affichage sans nom complet."""
+    require_patient()
+    st = patient_state(session["uid"])
+    if request.method == "POST":
+        action = request.form.get("action", "verify")
+        if action == "set":
+            code = (request.form.get("code") or "").strip()
+            if code.isdigit() and len(code) == 4:
+                st["pin"] = hash_pw(code)
+                st["alias_mode"] = bool(request.form.get("alias"))
+                session["pin_ok"] = True
+                _persist_stores()
+                return redirect(url_for("patient_home"))
+            error = "Code : exactement 4 chiffres"
+        elif action == "verify":
+            if st.get("pin") and st["pin"] == hash_pw((request.form.get("code") or "").strip()):
+                session["pin_ok"] = True
+                return redirect(url_for("patient_home"))
+            error = "Code incorrect"
+        elif action == "remove":
+            if st.get("pin") and st["pin"] == hash_pw((request.form.get("code") or "").strip()):
+                st["pin"] = None
+                st["alias_mode"] = False
+                session["pin_ok"] = False
+                _persist_stores()
+                return redirect(url_for("patient_home"))
+            error = "Code incorrect"
+        else:
+            error = None
+        return render_template("lock.html", error=error, has_pin=bool(st.get("pin")),
+                               alias=bool(st.get("alias_mode")))
+    return render_template("lock.html", error=None, has_pin=bool(st.get("pin")),
+                           alias=bool(st.get("alias_mode")))
 
 
 @app.route("/app/report", methods=["GET", "POST"])
@@ -590,8 +806,12 @@ def patient_report():
             "scales": st.get("scales"),
             "scales_history": st.get("scales_history", []),
         }
+        st.setdefault("waiting", {"since": report["generated_at"][:10]})
         push_alert(doctor_id, user["full_name"],
                    "Rapport recu (avec le consentement du patient) — urgence " + triage.get("urgency", "GREEN"))
+        if triage.get("urgency") == "RED":
+            push_alert(doctor_id, user["full_name"],
+                       "Salle d'attente : avance prioritaire (cas rouge) — position recalcul\u00e9e")
         if triage.get("urgency") == "RED":
             push_alert(doctor_id, user["full_name"],
                        "Drapeau ROUGE partage par le patient — consultation immediate conseillee")
@@ -655,7 +875,47 @@ def doctor_patient(pid: str):
     if p is None:
         abort(404)
     brief = build_brief(p)
-    return render_template("doctor_patient.html", p=p, brief=brief)
+    return render_template("doctor_patient.html", p=p, brief=brief,
+                           resume=build_resume(p),
+                           teleconsult="https://meet.jit.si/Sahabot-"
+                                       + str(p.get("dossier_number") or p["id"])[:16].replace(" ", "-"),
+                           messages=_patient_messages(p))
+
+
+def build_resume(p: dict) -> list[str]:
+    """Resume IA de la periode entre deux consultations (3 lignes max)."""
+    import statistics as _stat
+    lines = []
+    mood = p.get("mood_history") or [c.get("mood") for c in (p.get("checkins") or [])]
+    anx = p.get("anxiety_history") or [c.get("anxiety") for c in (p.get("checkins") or [])]
+    sleep = [c.get("sleep") for c in (p.get("checkins") or [])]
+    if len(mood) >= 2:
+        half = len(mood) // 2
+        d = _stat.mean(mood[half:]) - _stat.mean(mood[:half])
+        lines.append(("l'humeur s'ameliore" if d > 0.4 else
+                      ("l'humeur reste stable" if d > -0.4 else
+                       "l'humeur se degrade")))
+    if len(sleep) >= 2:
+        half = len(sleep) // 2
+        d = _stat.mean(sleep[half:]) - _stat.mean(sleep[:half])
+        lines.append(("le sommeil s'ameliore" if d > 0 else
+                      ("le sommeil reste pareil" if d == 0 else
+                       "le sommeil se degrade")))
+    if anx:
+        n = anx[-1]
+        if n >= 4:
+            lines.append("l'anxiete est elevee en ce moment")
+        elif n <= 2:
+            lines.append("l'anxiete reste basse")
+    if not lines:
+        lines = ["pas encore de check-ins suffisants pour le resume"]
+    return lines[:3]
+
+
+def _patient_messages(p: dict) -> list[dict]:
+    if p["id"] in STATE:
+        return STATE[p["id"]].get("messages", [])
+    return p.get("messages", [])
 
 
 @app.route("/doctor/patient/<pid>/note", methods=["POST"])
@@ -692,6 +952,102 @@ def doctor_appointment(pid: str):
         STATE[pid]["appointment"] = {"status": "planned", "suggested": when}
     _persist_stores()
     return redirect(url_for("doctor_patient", pid=pid))
+
+
+CANNED_MESSAGES = [
+    "Kifech daz nhar had smana ? / Comment s'est passe(e) cette semaine ?",
+    "Ntfekro nta3 l'exercice di tokna m3ak. / On refait l'exercice vu ensemble ?",
+    "Mo3ad diaf mazal khdam, mafich mochkil. / Votre RDV reste confirme.",
+    "Chwia dyal raha : 4-7-8. / Un moment de calme : la respiration 4-7-8.",
+]
+
+
+@app.route("/doctor/patient/<pid>/message", methods=["POST"])
+def doctor_message(pid: str):
+    """Message type ou libre : remis au patient DANS l'application."""
+    require_doctor()
+    which = request.form.get("canned")
+    text = (request.form.get("text") or CANNED_MESSAGES[int(which) if which is not None and which.isdigit() and int(which) < len(CANNED_MESSAGES) else 0]).strip()[:500]
+    if text:
+        target = next((x for x in DEMO_PATIENTS if x["id"] == pid), None)
+        if target is not None:
+            target.setdefault("messages", []).append({"from": "doctor", "text": text})
+        elif pid in STATE:
+            STATE[pid].setdefault("messages", []).append(
+                {"from": "doctor", "text": text,
+                 "at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()[:16].replace("T", " ")})
+        _persist_stores()
+    return redirect(url_for("doctor_patient", pid=pid))
+
+
+@app.route("/doctor/patient/<pid>/reminder", methods=["POST"])
+def doctor_reminder(pid: str):
+    """Ajoute un rappel cote patient — SEULEMENT avec son accord (case cochee)."""
+    require_doctor()
+    if request.form.get("consent") != "yes":
+        return redirect(url_for("doctor_patient", pid=pid))
+    label = (request.form.get("label") or "").strip()[:120]
+    when = (request.form.get("when") or "").strip()[:40]
+    if label:
+        target = next((x for x in DEMO_PATIENTS if x["id"] == pid), None)
+        if target is not None:
+            target.setdefault("reminders", []).append({"label": label, "when": when, "done": False})
+        elif pid in STATE:
+            STATE[pid].setdefault("reminders", []).append({"label": label, "when": when, "done": False})
+        _persist_stores()
+    return redirect(url_for("doctor_patient", pid=pid))
+
+
+@app.route("/doctor/secretary", methods=["POST"])
+def doctor_secretary():
+    """Le medecin cree un compte secretaire : RDV seulement, sans donnees medicales."""
+    require_doctor()
+    username = (request.form.get("username") or "").strip()
+    password = request.form.get("password") or ""
+    if username and len(password) >= 6 and username not in SECRETARIES \
+            and username not in USERS_DOCTORS and username not in USERS_PATIENTS:
+        SECRETARIES[username] = {
+            "username": username,
+            "password_hash": hash_pw(password),
+            "full_name": (request.form.get("full_name") or username).strip(),
+            "doctor_id": current_user()["id"],
+        }
+        _persist_stores()
+    return redirect(url_for("doctor_dash"))
+
+
+def require_secretary():
+    if session.get("role") != "secretary" or session.get("uid") not in SECRETARIES:
+        abort(403)
+
+
+@app.route("/secretary")
+def secretary_dash():
+    """Dashboard secretaire : noms, RDV et statut — JAMAIS de donnees medicales."""
+    require_secretary()
+    sec = SECRETARIES[session["uid"]]
+    patients = doctor_patients(sec["doctor_id"])
+    safe = [{"id": p["id"], "full_name": p["full_name"], "city": p.get("city"),
+             "appointment": (p.get("appointment") or {}).get("suggested", "-"),
+             "status": (p.get("appointment") or {}).get("status", "-"),
+             "waiting": p.get("waiting_since_days", 0)} for p in patients]
+    return render_template("secretary.html", patients=safe, secretary=sec)
+
+
+@app.route("/secretary/schedule", methods=["POST"])
+def secretary_schedule():
+    """La secretaire place le RDV : heure/patient uniquement."""
+    require_secretary()
+    pid = request.form.get("pid")
+    when = (request.form.get("when") or "").strip()
+    if pid and when:
+        target = next((x for x in DEMO_PATIENTS if x["id"] == pid), None)
+        if target is not None:
+            target["appointment"] = {"status": "planned", "suggested": when}
+        elif pid in STATE:
+            STATE[pid]["appointment"] = {"status": "planned", "suggested": when}
+        _persist_stores()
+    return redirect(url_for("secretary_dash"))
 
 
 @app.route("/doctor/subscribe", methods=["GET", "POST"])
