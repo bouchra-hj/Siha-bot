@@ -153,3 +153,28 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky)}
 [dir=rtl] .bubble.bot{align-self:flex-start;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
 [dir=rtl] .bubble.user{align-self:flex-end;border-bottom-right-radius:16px;border-bottom-left-radius:4px}
 [dir=rtl] .p-wait{margin-inline-end:auto;margin-inline-start:0}
+
+/* ---- V10 : cloche d'alertes, brief, traducteur, echelles, agenda ---- */
+details.bell{position:relative;cursor:pointer;font-size:1.15rem}
+details.bell summary{list-style:none;padding:4px 8px;border-radius:12px}
+details.bell summary::-webkit-details-marker{display:none}
+details.bell[open] summary, details.bell summary:hover{background:var(--sky-l)}
+details.bell .badge{background:var(--pink);color:#fff;border-radius:99px;font-size:.7rem;padding:1px 7px;margin-inline-start:4px;vertical-align:top;font-weight:800}
+details.bell .bell-drop{position:absolute;inset-inline-end:0;top:110%;width:min(360px,86vw);max-height:60vh;overflow:auto;z-index:60;box-shadow:var(--shadow,0 8px 24px rgba(56,189,248,.18));display:flex;flex-direction:column;gap:6px}
+details.bell .alert-line{color:inherit;text-decoration:none;padding:6px 8px;border-radius:10px;font-size:.9rem}
+details.bell .alert-line.a-red{background:#fee2e2}
+details.bell .alert-line.a-orange{background:#ffedd5}
+details.bell .alert-line.a-grey{background:var(--sky-l)}
+.demo-note{color:#64748b;font-size:.85rem;margin:2px 0 12px}
+.brief{margin-top:14px}
+.brief h3{margin-top:0}
+.scales-line{margin:8px 0 4px}
+.translator-table,.scales-table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:.95rem}
+.translator-table th,.scales-table th{background:var(--sky-l);text-align:start;padding:8px;border-radius:8px}
+.translator-table td,.scales-table td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+.translator-table .quote{font-style:italic}
+.clin-chip{display:inline-block;background:var(--sky-l);border-radius:99px;padding:3px 10px;margin:2px;font-size:.82rem}
+.demo-note{color:#64748b}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.row-between form{margin:0}
+@media print{details.bell{display:none}}

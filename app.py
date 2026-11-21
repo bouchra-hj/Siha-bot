@@ -20,6 +20,7 @@ from flask import (Flask, abort, jsonify, redirect, render_template,
                    request, session, url_for)
 
 from ai_engine import get_engine
+from app.knowledge.scales import compute_scales
 from app.reports.generator import build_report
 from app.runtime_store import load_persisted, save_persisted
 
@@ -108,6 +109,14 @@ app.jinja_env.globals.update(
 @app.context_processor
 def inject_ui():
     lang = ui_lang()
+    # centre d'alertes (cloche) pour le medecin connecte
+    bell = []
+    if session.get("role") == "doctor" and session.get("uid"):
+        try:
+            bell = [(pid, name, txt, urgency_badge(txt))
+                    for pid, name, txt in doctor_alerts(current_user()["id"])]
+        except Exception:
+            bell = []
     return {
         "L": lang,
         "is_rtl": lang in RTL_LANGS,
@@ -116,6 +125,7 @@ def inject_ui():
         "user": current_user(),
         "bot_name": "Saha",
         "ENGINE": ENGINE,
+        "bell_alerts": bell,
     }
 
 
@@ -165,6 +175,9 @@ def patient_state(uid: str) -> dict:
             "consent": None,          # {"doctor_id":..., "given": True, "at": ...}
             "shared_report": None,    # dernier rapport partage
             "last_triage": None,
+            "evidence": [],           # [{text, terms}] : paroles -> termes cliniques
+            "scales": None,           # PHQ-9 / GAD-7 estimes depuis la conversation
+            "scales_history": [],     # [{date, phq9, gad7}] pour l'evolution
         }
     return STATE[uid]
 
@@ -202,6 +215,11 @@ def doctor_patients(doctor_id: str) -> list[dict]:
             "waiting_since_days": 0,
             "appointment": {"status": "new_shared", "suggested": report.get("destination", "")},
             "report_markdown": report.get("markdown", ""),
+            "anamnese": report.get("anamnese"),
+            "duration_txt": report.get("duration", ""),
+            "evidence": report.get("evidence", []),
+            "scales": report.get("scales"),
+            "scales_history": report.get("scales_history", []),
         })
     order = {"RED": 0, "NEW_ORANGE": 1, "ORANGE": 1, "GREEN": 2}
     return sorted(linked, key=lambda p: order.get(p.get("urgency", "GREEN"), 1))
@@ -218,6 +236,107 @@ def push_alert(doctor_id: str, patient_name: str, text: str):
         if user and user.get("full_name") == patient_name and user.get("linked_doctor") == doctor_id:
             st.setdefault("alerts", []).insert(0, text)
             return
+
+
+def build_brief(p: dict) -> dict:
+    """Brief AVANT consultation (lisable en 30 secondes) + traducteur + echelles."""
+    is_real = p["id"] in STATE and STATE[p["id"]].get("shared_report")
+    evidence = (p.get("evidence") or []) if is_real else \
+               ([{"text": (p.get("report_summary") or ""),
+                  "langs": list(p.get("mental_flags") or []),
+                  "terms": _demo_terms(p)}] if p.get("report_summary") or p.get("mental_flags") else [])
+    duration = p.get("duration_txt") or ("" if is_real else "")
+    crisis = (p.get("urgency") == "RED")
+    demo_dur = None
+    if not is_real:
+        blob = ((p.get("report_summary") or "") + " " + " ".join(e.get("text", "") for e in evidence)).lower()
+        demo_dur = {"value": 4, "unit": "semaines"} if any(m in blob for m in ("semain", "mois", "شهر", "سيمان")) else None
+    scales = p.get("scales") or compute_scales(evidence, p.get("duration") and None or demo_dur, crisis)
+    questions = p.get("doctor_questions") or ""
+    if isinstance(questions, str):
+        questions = [q for q in questions.split("|") if q.strip()][:5]
+    return {
+        "urgency": p.get("urgency", "GREEN"),
+        "anamnese": p.get("anamnese") or p.get("report_summary") or "",
+        "duration": duration or "",
+        "destination": (p.get("appointment", {}) or {}).get("suggested", "") or p.get("destination", ""),
+        "questions": questions[:5],
+        "evidence": evidence,
+        "scales": scales,
+    }
+
+
+def _demo_terms(p: dict) -> list[str]:
+    """Ids cliniques approximatifs pour les patients demo (depuis leurs libelles)."""
+    blob = ((p.get("report_summary") or "") + " "
+            + " ".join(p.get("detected_symptoms") or []) + " "
+            + " ".join(p.get("mental_flags") or [])).lower()
+    terms = []
+    for key, term in (("suicid", "mh_depression"), ("crise", "mh_depression"),
+                      ("depress", "mh_depression"), ("anxi", "mh_anxiety"),
+                      ("angoiss", "mh_anxiety"), ("paniq", "mh_panic"),
+                      ("insomn", "mh_insomnie"), ("sommeil", "mh_insomnie"),
+                      ("phobi", "mh_phobie_sociale"), ("toc", "mh_toc"),
+                      ("traumat", "mh_ptsd"), ("fatig", "fatigue"),
+                      ("appetit", "appetite_loss")):
+        if key in blob and term not in terms:
+            terms.append(term)
+    return terms
+
+
+def urgency_badge(text: str) -> str:
+    """Couleur d'alerte : ROUGE si drapeau rouge, ORANGE si rapport, sinon GRIS."""
+    low = (text or "").lower()
+    if "rouge" in low or "crise" in low or "urgence imm" in low:
+        return "RED"
+    if "rapport" in low:
+        return "ORANGE"
+    return "GREY"
+
+
+def doctor_alerts(doctor_id: str) -> list[tuple[str, str, str]]:
+    """Centre d'alertes : (patient_id, nom, texte) — plus recente d'abord."""
+    out = []
+    for p in doctor_patients(doctor_id):
+        for a in p.get("alerts") or []:
+            out.append((p["id"], p["full_name"], a))
+    return list(reversed(out[-24:]))
+
+
+@app.route("/doctor/agenda")
+def doctor_agenda():
+    """Agenda intelligent : RDV tries par urgence, creneaux prioritaires
+    a proposer, liberations de creneaux pour les patients stables."""
+    require_doctor()
+    patients = doctor_patients(current_user()["id"])
+    slots = ["Demain 09h00", "Demain 10h30", "Demain 14h00", "Demain 16h30",
+             "Apres-demain 09h00", "Apres-demain 11h00"]
+    planned, todo, stable = [], [], []
+    for p in patients:
+        appt = p.get("appointment") or {}
+        if appt.get("status") == "planned":
+            planned.append(p)
+        elif p.get("urgency") == "GREEN" and not (p.get("alerts") or []):
+            stable.append(p)
+        else:
+            todo.append((p, slots[len(planned) + len(todo) % len(slots)]))
+    return render_template("agenda.html", planned=planned, todo=todo, stable=stable)
+
+
+@app.route("/doctor/schedule-first", methods=["POST"])
+def doctor_schedule_first():
+    """Un clic : accepter un creneau prioritaire propose par l'agenda."""
+    require_doctor()
+    pid = request.form.get("pid")
+    when = request.form.get("when")
+    target = next((x for x in DEMO_PATIENTS if x["id"] == pid), None)
+    if target is None and pid in STATE:
+        STATE[pid]["appointment"] = {"status": "planned", "suggested": when}
+    elif target is not None:
+        target["appointment"] = {"status": "planned", "suggested": when}
+    if target is not None or pid in STATE:
+        _persist_stores()
+    return redirect(url_for("doctor_agenda"))
 
 
 # ---------------------- pages publiques ----------------------
@@ -371,6 +490,29 @@ def api_chat():
     out = ENGINE.analyze(text, st["engine_sid"], mode=st.get("mode", "text"))
     # on garde toujours le dernier etat de triage (meme intermediaire)
     st["last_triage"] = out
+    # EVIDENCE : paroles du patient -> termes cliniques (traducteur + echelles)
+    terms = [d["id"] for d in out.get("detected_symptoms", [])] + \
+            [m["id"] for m in out.get("mental_flags", [])]
+    if text or terms:
+        st["evidence"] = (st["evidence"] + [{
+            "text": text,
+            "terms": terms,
+            "langs": [d["label_fr"] + "/" + d["label_ar"]
+                      for d in out.get("detected_symptoms", [])
+                      if d.get("expression")]
+                   + [m["label_fr"] for m in out.get("mental_flags", [])],
+        }])[-30:]
+    st["scales"] = compute_scales(st["evidence"], out.get("duration"),
+                                  out.get("crisis"))
+    hist = st.setdefault("scales_history", [])
+    import datetime as _dt
+    today = _dt.datetime.now(_dt.timezone.utc).date().isoformat()
+    entry = {"date": today, "phq9": st["scales"]["phq9"]["total"],
+             "gad7": st["scales"]["gad7"]["total"]}
+    if not hist or hist[-1]["date"] != today:
+        hist.append(entry)
+    else:
+        hist[-1] = entry
     if out["urgency"] == "RED" and out["phase"] in ("briefed", "emergency", "mh_crisis"):
         push_alert(current_user().get("linked_doctor"), current_user()["full_name"],
                    "Drapeau ROUGE : idees de crise / urgence détectées — rapport a examiner immediatement")
@@ -441,6 +583,12 @@ def patient_report():
             "destination": report.get("destination"),
             "markdown": report["markdown"],
             "sent_at": report["generated_at"],
+            # enrichissement dashboard : brief + traducteur + echelles
+            "anamnese": triage.get("summary") or report.get("anamnese_patient"),
+            "duration": report.get("duration", ""),
+            "evidence": st.get("evidence", []),
+            "scales": st.get("scales"),
+            "scales_history": st.get("scales_history", []),
         }
         push_alert(doctor_id, user["full_name"],
                    "Rapport recu (avec le consentement du patient) — urgence " + triage.get("urgency", "GREEN"))
@@ -506,7 +654,8 @@ def doctor_patient(pid: str):
     p = next((x for x in allp if x["id"] == pid), None)
     if p is None:
         abort(404)
-    return render_template("doctor_patient.html", p=p)
+    brief = build_brief(p)
+    return render_template("doctor_patient.html", p=p, brief=brief)
 
 
 @app.route("/doctor/patient/<pid>/note", methods=["POST"])

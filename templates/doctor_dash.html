@@ -18,8 +18,9 @@
   <div class="card stat"><b>{{ counts.GREEN }}</b><small>🟢 {{ T('Vert','أخضر','أخضر') }}</small></div>
   <div class="card stat"><b>{{ total }}</b><small>{{ T('Patients suivis','متابعين','متابعون') }}</small></div>
   <div class="card stat"><b>{{ stats.avg_wait_days_after }}j</b><small>{{ T('attente (vs','الانتظار (قبل','انتظار (قبل') }} {{ stats.avg_wait_days_before }}j)</small></div>
-  <div class="card stat"><b>{{ stats.time_saved_per_consult_min }}min</b><small>{{ T('gagnées / consult','المكسب/صلات','المكتسب/الجلسة') }}</small></div>
+  <div class="card stat"><b>{{ stats.time_saved_per_consult_min }}min</b><small>⏱{{ T('gagnées / consult','المكسب/صلات','المكتسب/الجلسة') }}</small></div>
 </section>
+<p class="demo-note"><small>📊 {{ T('Chiffres de démonstration (objectifs pilote) — pas encore des résultats réels.','أرقام تجريبية (أهداف التجربة) — ماشي نتائج حقيقية بعد.','أرقام تجريبية (أهداف تجريبية) — ليست نتائج حقيقية بعد.') }}</small></p>
 
 {% if alerts %}
 <section class="card alerts">

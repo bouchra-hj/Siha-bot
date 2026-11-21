@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-actions no-print">
+  <a class="btn small btn-ghost" href="{{ url_for('doctor_dash') }}">← {{ T('Retour','رجوع','رجوع') }}</a>
+</header>
+
+<section class="card">
+  <h1>📅 {{ T('Agenda intelligent (trié par urgence)','برنامج المواعيد الذكي (مرتب حسب الاستعجال)','برنامج المواعيد الذكي') }}</h1>
+  <p><small>{{ T('Le rouge passe avant. Les patients stables suivis à distance libèrent des créneaux.','الأحمر قبل. المرضى المستقرين اللي متابَعين عن بعد كيخلاو مواعيد.','الأحمر أولاً، المستقرّون عن بُعد يحرّرون المواعيد.') }}</small></p>
+</section>
+
+<section class="card">
+  <h2>🔴 {{ T('À programmer aujourd\u2019hui (urgence)','يُبرمج اليوم (استعجال)','يُبرمج اليوم') }}</h2>
+  {% for p, slot in todo %}
+  <div class="card-inset row-between">
+    <span><b>{{ p.full_name }}</b> · {{ p.urgency }} · {{ p.city }}</span>
+    <form method="post" action="{{ url_for('doctor_schedule_first') }}" class="inline-form">
+      <input type="hidden" name="pid" value="{{ p.id }}">
+      <input type="hidden" name="when" value="{{ slot }}">
+      <button class="btn small btn-pink" type="submit">✓ {{ slot }}</button>
+    </form>
+  </div>
+  {% else %}
+  <p>{{ T('Aucun accès urgents en attente.','ما كايناش حالات مستعجلة في الانتظار.','لا حالات مستعجلة في الانتظار.') }}</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>📌 {{ T('Rendez-vous planifiés','المواعيد المبرمجة','المواعيد المبرمجة') }}</h2>
+  {% for p in planned %}
+  <div class="card-inset"><b>{{ p.full_name }}</b> · {{ p.urgency }} → <b>{{ p.appointment.suggested }}</b>
+    <small>({{ T('rappel envoyé au patient','تنبيه صيفط للمريض','تم إرسال تذكير للمريض') }})</small></div>
+  {% else %}
+  <p>{{ T('Aucun RDV planifié.','ما كايناش مواعيد مبرمجة.','لا مواعيد مبرمجة.') }}</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>🟢 {{ T('Créneaux libérés — suivi à distance','مواعيد محررة — متابعة عن بعد','مواعيد محرّرة — متابعة عن بُعد') }}</h2>
+  {% for p in stable %}
+  <div class="card-inset"><b>{{ p.full_name }}</b> · {{ T('stable : tele-suivi, prochaine consultation dans 6 semaines','مستقر: متابعة عن بعد، الاستشارة الجاية بعد 6 سيمانات','مستقر: متابعة عن بُعد، الاستشارة القادمة بعد 6 أسابيع') }}</div>
+  {% else %}
+  <p>{{ T('Aucun patient stable à suivre à distance pour le moment.','ما كايناش مرضى مستقرين دابا.','لا مرضى مستقرّين حالياً.') }}</p>
+  {% endfor %}
+</section>
+{% endblock %}
