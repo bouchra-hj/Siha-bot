@@ -15,6 +15,7 @@
   </form>
   <p class="hint">{{ T('Pas de compte patient ?','ما عندكش حساب؟','ليس لديك حساب؟') }}
     <a href="{{ url_for('register') }}">{{ T('Créer un compte','صنع حساب','أنشئ حساباً') }}</a>
+    · <a href="{{ url_for('register', role='doctor') }}">{{ T('Compte médecin','حساب طبيب','حساب طبيب') }}</a>
   </p>
 </section>
 {% endblock %}
