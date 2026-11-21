@@ -189,3 +189,6 @@ details.bell .alert-line.a-grey{background:var(--sky-l)}
 .lock-card{max-width:420px;margin:24px auto}
 .lock-form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .stack{display:flex;flex-direction:column;gap:10px}
+.consult-text{width:100%;border-radius:12px;border:1px solid #cbd5e1;padding:10px;font:inherit;resize:vertical}
+.collab-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+@media (max-width:700px){.collab-row{flex-direction:column}}

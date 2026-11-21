@@ -21,7 +21,8 @@ from flask import (Flask, abort, jsonify, make_response, redirect,
 
 from ai_engine import get_engine
 from app.knowledge.scales import compute_scales
-from app.reports.generator import build_report
+from app.reports.generator import build_report, render_markdown
+from app.reports.generator import URGENCY_FR
 from app.runtime_store import load_persisted, save_persisted
 
 ROOT = Path(__file__).resolve().parent
@@ -190,11 +191,19 @@ def patient_state(uid: str) -> dict:
 def doctor_patients(doctor_id: str) -> list[dict]:
     """Patients lies au medecin : demo + comptes reellement partages."""
     linked = [p for p in DEMO_PATIENTS if p.get("linked_doctor") == doctor_id]
+    # orientation de confrere : les patients demo adresses SPECIFIQUEMENT a moi
+    for p_demo in DEMO_PATIENTS:
+        ref = p_demo.get("referral") or {}
+        if ref.get("doctor_id") == doctor_id and doctor_id != p_demo.get("linked_doctor"):
+            linked.append(dict(p_demo, collab=True))
     for st_uid, st in STATE.items():
         user = USERS_PATIENTS.get(st_uid)
-        if not user or user.get("linked_doctor") != doctor_id:
+        if not user:
             continue
-        if not st.get("shared_report"):
+        main_link = user.get("linked_doctor") == doctor_id and st.get("shared_report")
+        collab_link = any(c.get("doctor_id") == doctor_id for c in st.get("collab") or [])
+        referred = (st.get("referral") or {}).get("doctor_id") == doctor_id
+        if not (main_link or collab_link or referred):
             continue
         triage = st.get("last_triage") or {}
         report = st["shared_report"]
@@ -225,6 +234,12 @@ def doctor_patients(doctor_id: str) -> list[dict]:
             "evidence": report.get("evidence", []),
             "scales": report.get("scales"),
             "scales_history": report.get("scales_history", []),
+            "consult_notes": st.get("consult_notes", []),
+            "referral": st.get("referral"),
+            "collab_doctors": st.get("collab", []),
+            "access_log": st.get("access_log", []),
+            "collab": collab_link and not main_link,
+            "referred": referred and not main_link,
         })
     order = {"RED": 0, "NEW_ORANGE": 1, "ORANGE": 1, "GREEN": 2}
     return sorted(linked, key=lambda p: order.get(p.get("urgency", "GREEN"), 1))
@@ -241,6 +256,23 @@ def push_alert(doctor_id: str, patient_name: str, text: str):
         if user and user.get("full_name") == patient_name and user.get("linked_doctor") == doctor_id:
             st.setdefault("alerts", []).insert(0, text)
             return
+
+
+def add_access_log(container: dict | None, who: str, what: str):
+    """Journal d'acces (conformite CNDP) : qui a touche quoi, quand."""
+    import datetime as _dt
+    if container is None:
+        return
+    log = container.setdefault("access_log", [])
+    log.append({"who": who, "what": what,
+                "at": _dt.datetime.now(_dt.timezone.utc).isoformat()[:16].replace("T", " ")})
+    container["access_log"] = log[-50:]
+
+
+def patient_container(pid: str) -> dict | None:
+    """Dico mutable de l'etat du patient : demo ou compte reel."""
+    t = next((x for x in DEMO_PATIENTS if x["id"] == pid), None)
+    return t if t is not None else STATE.get(pid)
 
 
 def build_brief(p: dict) -> dict:
@@ -378,6 +410,12 @@ def index():
         role = session["role"]
         return redirect(url_for("doctor_dash" if role == "doctor" else "patient_home"))
     return render_template("index.html")
+
+
+@app.route("/ping")
+def ping():
+    """Keep-alive (cron-job.org) : reponse ultra-legere qui reveille la machine."""
+    return jsonify({"ok": True, "service": "SAHABOT Clinical", "time": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()})
 
 
 @app.route("/lang/<code>")
@@ -695,7 +733,8 @@ def patient_messages():
             _persist_stores()
         return redirect(url_for("patient_messages"))
     msgs = st.get("messages", [])
-    doctor = USERS_DOCTORS.get(user.get("linked_doctor"), {})
+    doctor = next((u for u in USERS_DOCTORS.values() if u.get("id") == user.get("linked_doctor")),
+                  USERS_DOCTORS.get(user.get("linked_doctor"), {}))
     return render_template("messages.html", messages=msgs, doctor=doctor)
 
 
@@ -775,6 +814,52 @@ def app_lock():
                            alias=bool(st.get("alias_mode")))
 
 
+_URGENCY_APPROX = {"RED": "EMERGENCY", "ORANGE": "CONSULT_URGENT", "GREEN": "SELF_CARE"}
+
+
+def _rebuild_report_from_state(st: dict, user: dict, triage: dict) -> dict:
+    """Rapport reconstruit depuis l'etat persiste : la session du moteur
+    (RAM) est perdue apres un redemarrage, mais le triage, les preuves et
+    les echelles restent sauvegardes. Le patient ne doit JAMAIS voir de
+    crash sur /app/report."""
+    import datetime as _dt
+    anamnese = " | ".join(e.get("text", "") for e in st.get("evidence", [])) or triage.get("summary", "")
+    dur = triage.get("duration")
+    duration_txt = f"{dur['value']} {dur['unit']}" if isinstance(dur, dict) and dur else ""
+    urgency = _URGENCY_APPROX.get(triage.get("urgency", "GREEN"), "CONSULT")
+    report = {
+        "dossier_number": user.get("dossier_number") or triage.get("dossier_number") or "-",
+        "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "destination": (triage.get("recommended_specialties") or ["generaliste"])[0],
+        "patient": {
+            "full_name": user.get("full_name"),
+            "age": user.get("age"),
+            "sex": user.get("sex"),
+            "city": user.get("city"),
+        },
+        "interaction": {"mode": st.get("mode", "text"),
+                        "language": triage.get("language", "darija")},
+        "anamnese_patient": anamnese,
+        "agent_questions": "",
+        "symptoms_detected": triage.get("detected_symptoms", []),
+        "mental_health": [
+            {"id": m.get("id"), "label_fr": m.get("label_fr", m.get("id")),
+             "label_ar": m.get("label_ar", m.get("label_fr", m.get("id"))),
+             "dsm_code": m.get("dsm_code"), "referral": None, "urgency": None}
+            for m in triage.get("mental_flags", [])
+        ],
+        "severity": "NORMAL",
+        "duration": duration_txt,
+        "urgency": urgency,
+        "urgency_fr": URGENCY_FR.get(urgency, ""),
+        "emergency": None,
+        "advice_given": triage.get("advice", []),
+        "recommended_specialties": triage.get("recommended_specialties") or ["generaliste"],
+    }
+    report["markdown"] = render_markdown(report)
+    return report
+
+
 @app.route("/app/report", methods=["GET", "POST"])
 def patient_report():
     require_patient()
@@ -783,9 +868,14 @@ def patient_report():
     triage = st.get("last_triage")
     if triage is None:
         return render_template("report.html", no_data=True)
-    engine_session = ENGINE.get(st["engine_sid"])
-    report = build_report(engine_session, ENGINE.agent.kb, ENGINE.agent.mh)
-    report["ai_summary"] = ENGINE.summary_for_doctor(engine_session, language_of(report))
+    engine_session = ENGINE.get(st["engine_sid"]) if st.get("engine_sid") else None
+    if engine_session is not None:
+        report = build_report(engine_session, ENGINE.agent.kb, ENGINE.agent.mh)
+        report["ai_summary"] = ENGINE.summary_for_doctor(engine_session, language_of(report))
+    else:
+        # redemarrage / nouvelle session : on reconstruit depuis l'etat persiste
+        report = _rebuild_report_from_state(st, user, triage)
+        report["ai_summary"] = triage.get("summary") or report["anamnese_patient"]
     report["pre_analysis_label"] = "Pré-analyse IA — PAS un diagnostic médical"
     if request.method == "POST":
         if request.form.get("consent") != "yes":
@@ -807,6 +897,8 @@ def patient_report():
             "scales_history": st.get("scales_history", []),
         }
         st.setdefault("waiting", {"since": report["generated_at"][:10]})
+        add_access_log(STATE.get(session["uid"]), user.get("full_name", "Patient"),
+                       "Rapport partage avec le medecin (accord du patient)")
         push_alert(doctor_id, user["full_name"],
                    "Rapport recu (avec le consentement du patient) — urgence " + triage.get("urgency", "GREEN"))
         if triage.get("urgency") == "RED":
@@ -828,6 +920,8 @@ def language_of(report: dict) -> str:
 @app.route("/app/data/delete", methods=["GET", "POST"])
 def delete_data():
     require_patient()
+    add_access_log(STATE.get(session["uid"]), session.get("uid", "?"),
+                   "Suppression des donnees personnelles demandee")
     if request.method == "POST":
         uid = session["uid"]
         STATE.pop(uid, None)
@@ -874,6 +968,8 @@ def doctor_patient(pid: str):
     p = next((x for x in allp if x["id"] == pid), None)
     if p is None:
         abort(404)
+    add_access_log(patient_container(pid), current_user().get("full_name", ""),
+                   "Consultation du dossier patient")
     brief = build_brief(p)
     return render_template("doctor_patient.html", p=p, brief=brief,
                            resume=build_resume(p),
@@ -1046,8 +1142,114 @@ def secretary_schedule():
             target["appointment"] = {"status": "planned", "suggested": when}
         elif pid in STATE:
             STATE[pid]["appointment"] = {"status": "planned", "suggested": when}
+        add_access_log(patient_container(pid), "Secretaire " + SECRETARIES[session["uid"]]["full_name"],
+                       "RDV place : " + when)
         _persist_stores()
     return redirect(url_for("secretary_dash"))
+
+
+@app.route("/doctor/patient/<pid>/consult-note", methods=["POST"])
+def doctor_consult_note(pid: str):
+    """Compte rendu automatique : le medecin parle apres la consultation,\
+l'application garde un resume edite. Stocke dans le dossier."""
+    require_doctor()
+    p = next((x for x in doctor_patients(current_user()["id"]) if x["id"] == pid), None)
+    if p is None:
+        abort(404)
+    text = (request.form.get("text") or "").strip()[:2000]
+    if text:
+        import datetime as _dt
+        container = patient_container(pid) or {}
+        container.setdefault("consult_notes", []).append(
+            {"text": text,
+             "at": _dt.datetime.now(_dt.timezone.utc).isoformat()[:16].replace("T", " ")})
+        add_access_log(container, current_user().get("full_name", ""),
+                       "Compte rendu ajoute au dossier")
+        _persist_stores()
+    return redirect(url_for("doctor_patient", pid=pid))
+
+
+@app.route("/doctor/patient/<pid>/refer", methods=["POST"])
+def doctor_refer(pid: str):
+    """Orientation vers un confrere (psychiatre / psychologue / generaliste)\
+avec l'accord EXPLICITE du patient."""
+    require_doctor()
+    p = next((x for x in doctor_patients(current_user()["id"]) if x["id"] == pid), None)
+    if p is None:
+        abort(404)
+    target_id = (request.form.get("doctor_id") or "").strip()
+    reason = (request.form.get("reason") or "").strip()[:200]
+    tdoc = next((u for u in USERS_DOCTORS.values() if u.get("id") == target_id), None)
+    if request.form.get("consent") == "yes" and tdoc is not None \
+            and target_id != current_user()["id"]:
+        import datetime as _dt
+        entry = {"doctor_id": target_id, "full_name": tdoc.get("full_name", target_id),
+                 "specialty": tdoc.get("specialty", ""), "reason": reason,
+                 "at": _dt.datetime.now(_dt.timezone.utc).isoformat()[:16].replace("T", " ")}
+        container = patient_container(pid) or {}
+        container["referral"] = entry
+        push_alert(target_id, p["full_name"],
+                   "Orientation de confrere : nouveau cas a examiner (" + str(reason or "reference") + ")")
+        # message clair cote patient (aucun mot technique)
+        STATE.setdefault(pid, {}).setdefault("messages", []).append({
+            "from": "doctor",
+            "text": "Recommandation médicale : " + tdoc.get("full_name", target_id)
+                    + " va s'occuper de ton suivi. Ton dossier est transféré (avec ton accord).",
+            "at": entry["at"]})
+        add_access_log(container, current_user().get("full_name", ""),
+                       "Orientation vers " + str(tdoc.get("full_name", target_id)) + " (accord du patient)")
+        _persist_stores()
+    return redirect(url_for("doctor_patient", pid=pid))
+
+
+@app.route("/doctor/patient/<pid>/collab", methods=["POST"])
+def doctor_collab(pid: str):
+    """Collaboration medecin / psychologue : dossier partage entre\
+2 professionnels (avec l'accord du patient)."""
+    require_doctor()
+    p = next((x for x in doctor_patients(current_user()["id"]) if x["id"] == pid), None)
+    if p is None:
+        abort(404)
+    target_id = (request.form.get("doctor_id") or "").strip()
+    tdoc = next((u for u in USERS_DOCTORS.values() if u.get("id") == target_id), None)
+    if request.form.get("consent") == "yes" and tdoc is not None \
+            and target_id != current_user()["id"]:
+        import datetime as _dt
+        container = patient_container(pid) or {}
+        collab = container.setdefault("collab", [])
+        if not any(c.get("doctor_id") == target_id for c in collab):
+            collab.append({"doctor_id": target_id, "full_name": tdoc.get("full_name", target_id),
+                           "specialty": tdoc.get("specialty", ""),
+                           "at": _dt.datetime.now(_dt.timezone.utc).isoformat()[:16].replace("T", " ")})
+        push_alert(target_id, p["full_name"], "Dossier partage (" + tdoc.get("full_name", target_id)
+                   + " ↔ " + current_user()["full_name"] + ")")
+        add_access_log(container, current_user().get("full_name", ""),
+                       "Dossier partage avec " + str(tdoc.get("full_name", target_id)) + " (accord du patient)")
+        _persist_stores()
+    return redirect(url_for("doctor_patient", pid=pid))
+
+
+@app.route("/app/family", methods=["GET", "POST"])
+def family():
+    """Mode famille : personne de confiance + conseils de soutien (sans jugement)."""
+    require_patient()
+    st = patient_state(session["uid"])
+    if request.method == "POST":
+        action = request.form.get("action", "add")
+        fam = st.setdefault("family", [])
+        if action == "add":
+            name = (request.form.get("name") or "").strip()[:80]
+            phone = (request.form.get("phone") or "").strip()[:30]
+            if name and len(fam) < 4:
+                fam.append({"name": name, "phone": phone})
+                _persist_stores()
+        elif action == "del":
+            i = int(request.form.get("i", -1))
+            if 0 <= i < len(fam):
+                fam.pop(i)
+                _persist_stores()
+        return redirect(url_for("family"))
+    return render_template("family.html", family=st.get("family", []))
 
 
 @app.route("/doctor/subscribe", methods=["GET", "POST"])

@@ -239,3 +239,204 @@ def test_secretary_role_rdv_only():
         else:
             saha_web.SECRETARIES[sec_user] = had
         saha_web._persist_stores()
+
+
+def test_report_survit_apres_restart_session_moteur():
+    """Regression : apres redemarrage (engine_sid perdu), /app/report doit
+    reconstruire le rapport depuis l'etat persiste SANS crash 500."""
+    st = _st()
+    backup = {k: st.get(k) for k in ("last_triage", "engine_sid", "shared_report", "consent", "waiting")}
+    try:
+        st["engine_sid"] = None  # comme apres un restart du serveur
+        st["last_triage"] = {
+            "language": "darija",
+            "detected_symptoms": [{"id": "cchat", "label_fr": "Insomnie",
+                                   "label_ar": "الأرق", "expression": "ma kanrqdch"}],
+            "mental_flags": [{"id": "mh_depression", "label_fr": "Depression",
+                              "label_ar": "الاكتئاب", "dsm_code": "F32"}],
+            "urgency": "RED", "summary": "ma kanrqdch kl lila",
+            "duration": {"value": 1, "unit": "mois"},
+            "advice": ["hygiene de sommeil"],
+            "recommended_specialties": ["psychiatre"],
+        }
+        c = _login_amine()
+        r = c.get("/app/report")
+        assert r.status_code == 200, "pas de crash 500 apres restart"
+        html = r.data.decode()
+        assert "Insomnie" in html and "الأرق" in html
+        assert "Amine" in html
+        # le rapport reste partageable : consentement -> envoye au medecin
+        st["shared_report"] = None
+        r = c.post("/app/report", data={"consent": "yes", "doctor_id": "DR-DEMO-001"})
+        html = r.data.decode()
+        assert r.status_code == 200
+        assert ("Rapport partag" in html) or ("بموافق" in html)  # confirmation fr ou darija
+        assert st["shared_report"]["urgency"] == "RED"
+    finally:
+        for k, v in backup.items():
+            if v is None:
+                st.pop(k, None)
+            else:
+                st[k] = v
+        saha_web._persist_stores()
+
+
+# ==================== V12 : docteur + famille ====================
+
+def test_journal_acces_audit():
+    """Journal d'acces : chaque contact depose une trace visible au medecin."""
+    st = _st()
+    backup = {k: st.get(k) for k in ("shared_report", "access_log")}
+    try:
+        st["shared_report"] = {"language": "darija", "dossier_number": "DOS-TEST"}
+        cd = _login_doctor()
+        cd.get("/doctor/patient/amine")  # ouverture de la fiche
+        html = cd.get("/doctor/patient/amine").data.decode()
+        assert ("Journal d'acc" in html) or ("سجل الدخول" in html)
+        assert "Consultation du dossier patient" in html
+        assert "Dr Dr." not in html
+    finally:
+        for k, v in backup.items():
+            if v is None:
+                st.pop(k, None)
+            else:
+                st[k] = v
+        saha_web._persist_stores()
+
+
+def test_orientation_vers_confrere_flot_complet():
+    """Orientation : le cas arrive dans la liste du confrere + patient informe."""
+    from uuid import uuid4
+    target_user = "dr.ref" + uuid4().hex[:5]
+    st = _st()
+    backup = {k: st.get(k) for k in ("shared_report", "referral", "messages")}
+    had_target = saha_web.USERS_DOCTORS.get(target_user)
+    try:
+        target_id = "DR-" + uuid4().hex[:6].upper()
+        saha_web.USERS_DOCTORS[target_user] = {
+            "id": target_id, "username": target_user,
+            "password_hash": saha_web.hash_pw("test1234"),
+            "full_name": "Dr. Farida Bruno", "specialty": "psychologue", "city": "Rabat",
+        }
+        saha_web.ENGINE.agent.doctors.upsert_registered([saha_web.USERS_DOCTORS[target_user]])
+        st["shared_report"] = {"language": "darija", "dossier_number": "DOS-TEST"}
+        cd = _login_doctor()
+        # sans accord : rien ne bouge
+        cd.post("/doctor/patient/amine/refer", data={"doctor_id": target_id, "reason": "suivi psy"})
+        assert st.get("referral") is None
+        # avec l'accord du patient : orientation enregistree
+        cd.post("/doctor/patient/amine/refer",
+                data={"doctor_id": target_id, "reason": "suivi psychologue indique", "consent": "yes"})
+        assert st["referral"]["doctor_id"] == target_id
+        # le patient recoit un message clair, sans jargon
+        msgs = st.get("messages", [])
+        assert any("Recommandation" in m["text"] and target_id not in m["text"] for m in msgs)
+        # le confrere voit le patient dans SA liste
+        cd2 = saha_web.app.test_client()
+        cd2.post("/login", data={"username": target_user, "password": "test1234", "role": "doctor"})
+        html2 = cd2.get("/doctor").data.decode()
+        assert "Amine Berrada" in html2
+    finally:
+        for k, v in backup.items():
+            if v is None:
+                st.pop(k, None)
+            else:
+                st[k] = v
+        if had_target is None:
+            saha_web.USERS_DOCTORS.pop(target_user, None)
+        else:
+            saha_web.USERS_DOCTORS[target_user] = had_target
+        saha_web.ENGINE.agent.doctors.upsert_registered(list(saha_web.USERS_DOCTORS.values()))
+        saha_web._persist_stores()
+
+
+def test_collab_medecin_psychologue():
+    """Collaboration : le dossier partage arrive chez le 2eme professionnel."""
+    from uuid import uuid4
+    target_user = "dr.collab" + uuid4().hex[:5]
+    st = _st()
+    backup = {k: st.get(k) for k in ("shared_report", "collab")}
+    had_target = saha_web.USERS_DOCTORS.get(target_user)
+    try:
+        target_id = "DR-" + uuid4().hex[:6].upper()
+        saha_web.USERS_DOCTORS[target_user] = {
+            "id": target_id, "username": target_user,
+            "password_hash": saha_web.hash_pw("test1234"),
+            "full_name": "Dr. Hicham Diallo", "specialty": "psychiatre", "city": "Fes",
+        }
+        st["shared_report"] = {"language": "darija", "dossier_number": "DOS-TEST"}
+        cd = _login_doctor()
+        cd.post("/doctor/patient/amine/collab",
+                data={"doctor_id": target_id, "consent": "yes"})
+        assert any(c["doctor_id"] == target_id for c in st.get("collab", []))
+        # pas de doublon si on repete
+        cd.post("/doctor/patient/amine/collab", data={"doctor_id": target_id, "consent": "yes"})
+        assert len([c for c in st["collab"] if c["doctor_id"] == target_id]) == 1
+        cd2 = saha_web.app.test_client()
+        cd2.post("/login", data={"username": target_user, "password": "test1234", "role": "doctor"})
+        html2 = cd2.get("/doctor").data.decode()
+        assert "Amine Berrada" in html2
+    finally:
+        for k, v in backup.items():
+            if v is None:
+                st.pop(k, None)
+            else:
+                st[k] = v
+        if had_target is None:
+            saha_web.USERS_DOCTORS.pop(target_user, None)
+        else:
+            saha_web.USERS_DOCTORS[target_user] = had_target
+        saha_web.ENGINE.agent.doctors.upsert_registered(list(saha_web.USERS_DOCTORS.values()))
+        saha_web._persist_stores()
+
+
+def test_compte_rendu_seance():
+    """Le medecin dict sa note post-consultation : enregistree et relue."""
+    st = _st()
+    backup = {k: st.get(k) for k in ("shared_report", "consult_notes", "access_log")}
+    try:
+        st["shared_report"] = {"language": "darija", "dossier_number": "DOS-TEST"}
+        cd = _login_doctor()
+        assert cd.post("/doctor/patient/amine/consult-note",
+                       data={"text": "Seance calme, plan de securite revise"}).status_code in (302, 303)
+        assert st["consult_notes"][-1]["text"] == "Seance calme, plan de securite revise"
+        html = cd.get("/doctor/patient/amine").data.decode()
+        assert "Seance calme, plan de securite revise" in html
+        # trace dans le journal d'acces
+        assert any("Compte rendu ajoute" in a["what"] for a in st.get("access_log", []))
+    finally:
+        for k, v in backup.items():
+            if v is None:
+                st.pop(k, None)
+            else:
+                st[k] = v
+        saha_web._persist_stores()
+
+
+def test_mode_famille_et_lien_accueil():
+    st = _st()
+    backup = st.get("family")
+    try:
+        st["family"] = []
+        c = _login_amine()
+        # le lien existe sur la page d'accueil
+        assert "/app/family" in c.get("/app").data.decode()
+        # ajout (max 4)
+        for i in range(5):
+            assert c.post("/app/family", data={"action": "add", "name": "f" + str(i),
+                                               "phone": "06"}).status_code in (302, 303)
+        assert len(st["family"]) == 4, "maximum 4 proches"
+        html = c.get("/app/family").data.decode()
+        assert "f0" in html
+        # suppression
+        c.post("/app/family", data={"action": "del", "i": "0"})
+        assert [f["name"] for f in st["family"]] == ["f1", "f2", "f3"]
+        # un anonyme n'a pas acces
+        c2 = saha_web.app.test_client()
+        assert c2.get("/app/family").status_code in (302, 303, 403)
+    finally:
+        if backup is None:
+            st.pop("family", None)
+        else:
+            st["family"] = backup
+        saha_web._persist_stores()

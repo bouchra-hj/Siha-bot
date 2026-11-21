@@ -30,8 +30,22 @@
     · <a href="{{ url_for('safety_plan') }}">🛟 {{ T('Plan de securite','خطة الأمان','خطة الأمان') }}</a>
     · <a href="{{ url_for('patient_reminders') }}">⏰ {{ T('Rappels','التذكيرات','التذكيرات') }}</a>
     · <a href="{{ url_for('patient_messages') }}">💬 {{ T('Messages au docteur','الرسائل مع الطبيب','الرسائل مع الطبيب') }}{% if unread %} ({{ unread }}){% endif %}</a>
+    · <a href="{{ url_for('family') }}">👨‍👩‍👧 {{ T('Famille','العائلة','العائلة') }}</a>
     · <a href="{{ url_for('app_lock') }}">🔒 {{ T('Mode discret','الوضع السري','الوضع السري') }}</a>
     · <a href="https://meet.jit.si/Sahabot-{{ user.dossier_number }}-{{ user.linked_doctor }}" target="_blank">🎥 {{ T('Teleconsultation','جلسة فيديو','جلسة فيديو') }}</a>
   </div>
 </section>
+<script>
+/* dictee du compte rendu (.navigateur, comme cote patient) */
+(function(){
+  var b=document.getElementById('btnDict'); if(!b) return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){b.style.display='none';return;}
+  var rec=new SR(); rec.lang='ar-SA'; rec.continuous=true; var on=false;
+  rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){
+    var t=document.getElementById('consultText'); t.value=(t.value?t.value+' ':'')+e.results[i][0].transcript;
+  }}};
+  b.onclick=function(){ if(on){rec.stop();on=false;b.textContent='🎤 Dictée';}
+    else{ try{rec.start();on=true;b.textContent='⏹ Stop';}catch(e){} } };
+})();
+</script>
 {% endblock %}
