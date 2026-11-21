@@ -440,3 +440,25 @@ def test_mode_famille_et_lien_accueil():
         else:
             st["family"] = backup
         saha_web._persist_stores()
+
+
+def test_chat_marche_avec_ancien_etat_sans_cles_nouvelles():
+    """Regression : un patient dont l'etat persiste date d'avant un champ
+    (ex: 'evidence') ne doit pas faire planter le chat (KeyError 500)."""
+    st = _st()
+    backup = dict(st)
+    try:
+        # etat cloture : un vieux dictionnaire sans 'evidence' ni 'scales_history'
+        saha_web.STATE["amine"] = {"engine_sid": None, "mode": "text",
+                                   "last_triage": None, "shared_report": None}
+        c = saha_web.app.test_client()
+        c.post("/login", data={"username": "amine", "password": "demo1234", "role": "patient"})
+        r = c.post("/api/chat", data='{"text": "je suis triste, ma kan3ssch"}',
+                   content_type="application/json")
+        assert r.status_code == 200, r.get_data(as_text=True)[:200]
+        out = r.get_json()
+        assert out.get("reply")
+        assert saha_web.STATE["amine"].get("evidence")
+    finally:
+        saha_web.STATE["amine"] = backup
+        saha_web._persist_stores()
