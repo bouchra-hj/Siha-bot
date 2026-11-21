@@ -95,6 +95,25 @@ def test_agent_mh_screening_flow(agent):
     assert "psychiatre" in r["recommended_specialties"]
 
 
+def test_agent_trees_for_5_more_disorders(agent):
+    """V8 : panic, phobie sociale, insomnie, TOC et PTSD ont chacun leur
+    arborescence contextuelle (pas les questions statiques)."""
+    cases = [
+        ("حيّل لي بلي غادي نموت فجأة", "mh_panic"),
+        ("كنخاف نهضر قدام الناس", "mh_phobie_sociale"),
+        ("ما كنرقدش كل ليلة", "mh_insomnie"),
+        ("كنغسل يدّي مرات وكثر", "mh_toc"),
+        ("ذكريات ديال الحادثة كترجع ليا", "mh_ptsd"),
+    ]
+    for text, flag in cases:
+        s = agent.create_session({"name": "Test", "mode": "text"})
+        agent.handle_turn(s, text)
+        assert s.tree_flag == flag, f"{text} devrait lancer l'arbre {flag}"
+        # la 2e question depend de la reponse (arbre avance, pas statique)
+        r2 = agent.handle_turn(s, "أي")
+        assert r2["phase"] == "mh_screening"
+
+
 def test_agent_multitheme_reply(agent):
     """V6 : une reponse contenant PLUSIEURS sujets (famille + violence +
     travail + sommeil) declenche une question de relance par theme, en
