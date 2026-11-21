@@ -95,6 +95,29 @@ def test_agent_mh_screening_flow(agent):
     assert "psychiatre" in r["recommended_specialties"]
 
 
+def test_agent_multitheme_reply(agent):
+    """V6 : une reponse contenant PLUSIEURS sujets (famille + violence +
+    travail + sommeil) declenche une question de relance par theme, en
+    commencant par la securite (violence), puis la chaine reprend et SAUTE
+    les noeuds deja couverts."""
+    s = agent.create_session({"name": "Nadia", "city": "Oujda", "mode": "text"})
+    agent.handle_turn(s, "كنحس براسي خانق")
+    r2 = agent.handle_turn(s, "عندي مشكل عائلي وضربت معايا وخسّرت الخدمة ديالي وما كنرقدش")
+    # theme securitaire pose en premier
+    assert "ضرب" in r2["reply"]
+    r3 = agent.handle_turn(s, "ايه راه كيوقع دابا بصح")
+    # 2e theme mis en file : sommeil deja annonce par le patient
+    assert "رق" in r3["reply"]
+    r4 = agent.handle_turn(s, "صافي مشاكل الفامي مازال مستمرين")
+    # la chaine reprend sur le theme familial
+    assert("فالفامي" in r4["reply"]) or ("مشكل" in r4["reply"])
+    assert s.tree_covered, "themes reccoltes attendus"
+    assert "violence" in s.tree_covered
+    # le theme sommeil ne doit JAMAIS etre reposé par la chaine principale
+    agent.handle_turn(s, "اعوام")
+    assert "sommeil" in s.tree_covered
+
+
 def test_agent_mh_referral_specialties(agent):
     s = agent.create_session({"name": "Hind", "mode": "text"})
     r = agent.handle_turn(s, "كنخاف نهضر قدام الناس")

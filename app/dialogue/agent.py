@@ -195,16 +195,58 @@ class MedicalAgent:
         intro = template(lang, "mh_intro")
         return intro + "\n" + self._next_followup(session)
 
+    THEME_BRIDGES = {
+        "darija": "قبل ما نكمل، سولت وحدة خرى على داكشي اللي حكيتي عليه :",
+        "fr": "Avant de continuer, une question sur ce que vous venez de dire :",
+        "ar": "قبل أن أتابع، سؤال على ما ذكرته :",
+    }
+
     def _tree_advance(self, session: Session, lang: str) -> tuple[str | None, str]:
-        """Arbre actif : route la reponse du patient vers le noeud suivant."""
+        """Arbre actif, AVEC file de themes : le patient melange souvent
+        plusieurs sujets dans une reponse ("مشكل عائلي وضربت معايا وخسّرت
+        الخدمة وما كنرقدش"). Chaque theme libre est recolte, mis en file,
+        puis pose un par un AVANT de faire avancer la chaine principale.
+        Retour : (next_id ou None si arbre termine, question/reponse)."""
         answer = next((m["text"] for m in reversed(session.transcript) if m["role"] == "user"), "")
-        nxt, ack = self.trees.route(session.tree_flag, session.tree_node, answer, lang)
-        if nxt is None:
+
+        # (a) themes libres detectes dans CETTE reponse -> file d'attente
+        already = list(session.tree_covered) + [p["topic"] for p in session.tree_pending]
+        for topic in self.trees.scan_topics(answer, already):
+            session.tree_pending.append({"topic": topic, "q": self.trees.topic_question(topic, lang)})
+
+        # (b) reponse adressee a un noeud -> on route la chaine une seule fois
+        if session.tree_await == "node":
+            nxt, ack = self.trees.route(session.tree_flag, session.tree_node, answer, lang)
+            session.tree_next = {"id": nxt, "ack": ack}
+
+        # (c) themes en attente : on pose UNE question de relance, la chaine attend
+        if session.tree_pending:
+            thread = session.tree_pending.pop(0)
+            session.tree_covered.append(thread["topic"])
+            session.tree_await = "pending"
+            bridge = self.THEME_BRIDGES.get(lang) or self.THEME_BRIDGES["darija"]
+            return session.tree_flag or "pending_theme", bridge + "\n" + thread["q"]
+
+        # (d) chaine principale : avancer, en sautant les noeuds deja couverts
+        step = session.tree_next or {"id": None, "ack": ""}
+        node_id, ack = step.get("id"), step.get("ack", "")
+        skips = 0
+        while node_id is not None:
+            topic = self.trees.topic_of(session.tree_flag, node_id)
+            if topic and topic in session.tree_covered and skips < 3:
+                node_id = self.trees.default_next(session.tree_flag, node_id)
+                skips += 1
+                continue
+            break
+        if node_id is None:
             return None, ""
-        session.tree_node = nxt
-        node = self.trees.node(session.tree_flag, nxt)
+        session.tree_node = node_id
+        if topic and topic not in session.tree_covered:
+            session.tree_covered.append(topic)
+        node = self.trees.node(session.tree_flag, node_id)
         q = self.trees.localized(node, lang)
-        return nxt, (ack + "\n" + q if ack else q)
+        session.tree_await = "node"
+        return node_id, (ack + "\n" + q if ack else q)
 
     def _session_urgency(self, session: Session, analysis, emergency_flag):
         merged = types.SimpleNamespace(
