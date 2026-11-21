@@ -63,8 +63,9 @@ Railway se connecte avec le compte GitHub (pas de carte) :
 
 1. https://railway.app → **Login with GitHub** → autoriser.
 2. **New Project** → **Deploy from GitHub repo** → choisir `Siha-bot`.
-3. Railway lit `railway.json` tout seul (build + demarrage gunicorn) → **Deploy**.
+3. Railway lit `railway.json` tout seul (build + demarrage gunicorn, **PORT=8080 fixe**) → **Deploy**.
 4. Onglet Settings → Networking → **Generate Domain** → URL publique `https://....up.railway.app`.
+5. **Important** : dans Networking, le domaine public doit avoir **Target Port = 8080** (sinon « Application failed to respond ») — cliquer sur le domaine et choisir 8080.
 
 > `railway.json` a la racine configure automatiquement build et start.
 
