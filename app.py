@@ -602,7 +602,7 @@ def api_chat():
     terms = [d["id"] for d in out.get("detected_symptoms", [])] + \
             [m["id"] for m in out.get("mental_flags", [])]
     if text or terms:
-        st["evidence"] = (st["evidence"] + [{
+        st["evidence"] = (st.get("evidence", []) + [{
             "text": text,
             "terms": terms,
             "langs": [d["label_fr"] + "/" + d["label_ar"]
@@ -610,7 +610,7 @@ def api_chat():
                       if d.get("expression")]
                    + [m["label_fr"] for m in out.get("mental_flags", [])],
         }])[-30:]
-    st["scales"] = compute_scales(st["evidence"], out.get("duration"),
+    st["scales"] = compute_scales(st.get("evidence", []), out.get("duration"),
                                   out.get("crisis"))
     if out.get("crisis") and st.get("safety_plan"):
         out["safety_plan"] = st["safety_plan"]
